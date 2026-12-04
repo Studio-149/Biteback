@@ -47,3 +47,19 @@ The background loop and its four audio assets were removed. All five event cues 
 The app schedules each move against wall-clock time, with no burst of hidden catch-up moves. The front movement frame takes priority; projectile animation draws only when there is time before the next move. Projectile collisions still sweep each crossed cell. Score/length text updates on a later move; pause, crash, and retry refresh both displays.
 
 On the same physical BUSY Bar running firmware 1.5.1, a temporary instrumented build ran the first-food and scripted-shot routes without active screen polling. The previous timing was about 410 ms for ordinary moves, 543–574 ms immediately after the first bite, and 847 ms for the first move after firing. The new timing was 297–312 ms across both short routes, including 301/312 ms after the first bite and 305 ms after firing. This is a limited playtest benchmark, not a worst-case guarantee for very long games. The temporary app and benchmark data were removed and the production records were untouched.
+
+## Physical endurance (0.4.3)
+
+The hardware played an instrumented, scripted route on stock firmware 1.5.1. It started with the usual four segments and used the production game rules, scheduler, front display, rear display, and effects. The route supplied repeatable food and obstacle positions; it was not a human playthrough. Movement timestamps came from the app. No screen polling was used during the route; a separate results read ran every ten seconds.
+
+| Run | Exercise | Movement timing |
+| --- | --- | --- |
+| 840-move endurance, 3 min 37 s | Grew from 4 to 74, ate 70 pieces, turned 46 times, and hit and crossed 49 shot openings. Reached lengths 8 and 12 on moves 28 and 60. | Before the speed-up: average 302 ms. After: average 255 ms, 95th percentile 280–289 ms, worst 332 ms. |
+| Fast-stage splits | Three consecutive 210-move windows after the opening. | Averages 254.8, 255.0, and 255.0 ms; no rising average. |
+| 220-move dense-board run, 57 s | Synthetic start at 185 segments, ending at 192. Seven pickups, 12 turns, 13 successful shots and gap crossings. | Average 257 ms, 95th percentile 300–309 ms, worst 399 ms after a bite. |
+
+There were no display errors or scripted turn mismatches. The worst next interval after a pickup was 332 ms; the worst after a shot was 320 ms. The automated test suite also independently checks food placement against a reachability oracle across 2,600 seeded boards, including 1,000 starting at 185 segments or more.
+
+The dense run completed without a missed scripted turn or display error. Five of six measurable post-pickup intervals exceeded 330 ms, so very crowded boards can still hitch on growth. There were no 450 ms intervals in either run.
+
+A separate check on the installed production app sent Start and both wheel directions through the device input API and confirmed the visible projectile, barrier crossing, and two correct turns. Approximate command-to-visible times were 244 ms for the shot and 233/327 ms for the turns; polling and network latency are included. Both temporary runs were removed and production records and settings were preserved.
