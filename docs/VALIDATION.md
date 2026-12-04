@@ -1,6 +1,6 @@
-# Biteback 0.4.1 playtest
+# Biteback 0.4.2 playtest
 
-On 4 December 2026 the game passed 27 tests and 42 checks on the official BUSY Bar emulator. The smoke check builds, installs and plays the package on stock firmware 1.5.1 with API 27.16.0. Controls are sent through the same input API exposed by the device. Assertions inspect the rendered displays, runtime log and saved record.
+On 4 December 2026 the game passed 27 tests and 43 checks on the official BUSY Bar emulator. The smoke check builds, installs and plays the package on stock firmware 1.5.1 with API 27.16.0. Controls are sent through the same input API exposed by the device. Assertions inspect the rendered displays, runtime log and saved record.
 
 | What was exercised | Observed result |
 | --- | --- |
@@ -12,7 +12,7 @@ On 4 December 2026 the game passed 27 tests and 42 checks on the official BUSY B
 | Crash and retry | A collision shows the result and best length. Retry restores the four-segment snake and the original obstacle. |
 | Points | Stock firmware verified 10 for the first bite, 5 for crossing the blasted cell, a front result score and separately saved records. Model tests verify no repeat award and 65/125 points at lengths 8/12 with one gap. |
 | Readability | The new jade title and warm wordmark render on the front. The shot-ready pixel disappears on firing and comes back after the cooldown. Result details show a new points PB or shortfall; a tied score is not a new PB. |
-| Audio | A quiet tune plays in-round. Fire, hit, food, and crash use separate cues; the title and pause are silent, and both settings can be disabled. |
+| Audio | Fire, hit, food, crash and milestones use short cues. There is no background track. The title and pause are silent, and native Setup can mute effects. |
 | Record and exit | Back exits cleanly. A second launch displays the saved best length and also exits cleanly. |
 
 Model tests also cover cooldown, swept hits on the nearest block, bounded bullet range, shots stopped by the body, bidirectional wrapping, self-collision, entering a vacating tail cell, the food-placement rules and a full board.
@@ -37,3 +37,7 @@ Try two openings on a BUSY Bar. In the first, eat the food and shoot straight th
 A local time-instrumented stock-emulator comparison of the first bite measured six runs per build, three with audio enabled and three muted. In 0.4.0 the growth step took 147–149 ms and the following movement interval was 477–493 ms, versus about 330 ms for ordinary intervals. The record-write call took 0–1 ms; muting did not remove the stall.
 
 0.4.1 chooses a random empty cell, tries a simple legal path, and uses a flat-queue reachability search only when needed. The optimized probe measured 6–33 ms for growth, with the following movement interval at about 350–367 ms. It never uses the shortcut to place food behind an impassable barrier. If the random cell is unreachable, the search draws from the reachable region; the moving-tail fallback and full-board win remain. The patch does not change the movement rate, audio, scoring, or either record. These timings are emulator measurements, not physical measurements.
+
+## Effects only (0.4.2)
+
+The background loop and its four audio assets were removed. All five event cues and their mute setting remain. The upgrade probe installed 0.4.1 with music enabled and effects disabled, then confirmed that 0.4.2 stayed silent. The old settings file can retain an inert music value; the new app no longer reads it or offers it in Setup.

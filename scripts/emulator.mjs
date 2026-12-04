@@ -226,7 +226,8 @@ try {
     countRGB(result.front, '245,243,220') > 0 && countRGB(result.front, '223,186,120') > 0);
   await delay(650);
   const cues = (await sounds()).map(path => path.split('/').at(-1));
-  checked('Gameplay plays the tune, shot, impact, food and crash assets', ['music-0.snd','music-1.snd','shoot.snd','hit.snd','food.snd','crash.snd'].every(cue => cues.includes(cue)));
+  checked('Gameplay plays shot, impact, food and crash assets, but no background music',
+    ['shoot.snd','hit.snd','food.snd','crash.snd'].every(cue => cues.includes(cue)) && !cues.some(cue => cue.startsWith('music-')));
   checked('Crash holds a separate end screen', result.front.equals(await frame('front')) && !result.back.equals(paused.back));
   await press('ok');
   await waitFront('Retry restores the starting length and the destroyed block', raw =>
@@ -239,7 +240,8 @@ try {
   checked('Points and length have separate persistent records', Number(saved.data?.['best-points-v1']) >= breakthrough);
   const settingsPath = '/api/apps/settings?app_id=' + encodeURIComponent(id);
   const settings = JSON.parse(await request(settingsPath));
-  await request(settingsPath, 'PUT', { version: settings.version, values: { music: false, effects: false } });
+  checked('Native Setup offers sound effects only', Object.keys(settings.values || {}).join() === 'effects');
+  await request(settingsPath, 'PUT', { version: settings.version, values: { effects: false } });
   const priorAudio = (await sounds()).length;
   since = Date.now();
   await nodeCommand(cli, 'app', 'run', '--addr', address);
@@ -261,7 +263,7 @@ try {
   await capture('shortfall', short);
   checked('The shorter run leaves the previous points and length records alone',
     JSON.stringify((await record()).data) === JSON.stringify(saved.data));
-  checked('Native settings suppress both the tune and gameplay cues', (await sounds()).length === priorAudio);
+  checked('Native settings suppress gameplay cues', (await sounds()).length === priorAudio);
   await press('back');
   await verifyOutcome('A second launch exits cleanly', true);
 

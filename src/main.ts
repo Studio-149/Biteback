@@ -34,14 +34,14 @@ function record(key: string, maximum: number) {
 }
 
 function main(): void {
-  let audioSettings = { effects: false, music: false };
+  let effectsEnabled = false;
   const audio = createAudio(
     name => device.AudioPlay({ application_name: manifest.id, path: `sounds/${name}.snd` }, { timeout: 500 }),
     () => device.AudioStop({ timeout: 500 }),
-    () => audioSettings,
+    () => effectsEnabled,
   );
   void device.AppsSettingsGet({ app_id: manifest.id }, { timeout: 700 }).then(
-    cfg => { audioSettings = { effects: cfg.values?.effects !== false, music: cfg.values?.music !== false }; },
+    cfg => { effectsEnabled = cfg.values?.effects !== false; },
     () => { /* Fail silent; never touch the system volume. */ },
   );
   const lengthRecord = record(BEST_KEY, LEGACY_MAX_LENGTH);
@@ -110,11 +110,10 @@ function main(): void {
           else if (game.score - priorScore >= 10) cue = 'food';
         }
         if (cue === 'crash') {
-          if (!audio.effect(cue)) void audio.silence(true);
+          if (!audio.effect(cue)) void audio.silence();
         } else if (cue) audio.effect(cue);
         if (shotChanged || move) void draw();
       }
-      if (game.status === 'playing') audio.pulse();
       scheduleTick();
     }, CLOCK_MS);
   }
@@ -131,7 +130,7 @@ function main(): void {
       if (!ready) saveRecord();
       if (tickTimer !== undefined) clearTimeout(tickTimer);
       if (retryTimer !== undefined) clearTimeout(retryTimer);
-      void audio.silence(true).then(() => setTimeout(detach, 0));
+      void audio.silence().then(() => setTimeout(detach, 0));
       return;
     }
     if (event.key === "ok") {

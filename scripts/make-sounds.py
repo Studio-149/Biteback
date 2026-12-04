@@ -39,28 +39,3 @@ write('food', .180, lambda t: pitched(t, .180, [523.25, 659.25, 880], .22))
 write('crash', .300, lambda t: pitched(t, .300, [349.23, 261.63, 130.81], .25))
 
 write('milestone', .260, lambda t: pitched(t, .260, [523.25, 783.99, 1046.50, 1318.51], .23))
-
-# Four 4/4 phrases, 200 BPM felt in half time, with an original syncopated lead.
-# Keep the music quieter than the cues; phone / Bar system volume is unchanged.
-melody = [
-    ([72, 0, 76, 79, 0, 76, 74, 0], [48, 0, 55, 0, 48, 0, 55, 0]),
-    ([69, 0, 72, 76, 0, 72, 76, 0], [45, 0, 52, 0, 45, 0, 52, 0]),
-    ([72, 0, 77, 81, 0, 77, 76, 0], [41, 0, 48, 0, 41, 0, 48, 0]),
-    ([74, 0, 79, 83, 81, 79, 74, 0], [43, 0, 50, 0, 43, 0, 50, 0]),
-]
-
-
-def freq(midi):
-    return 440 * 2 ** ((midi - 69) / 12)
-
-
-def song(t, lead, bass):
-    pos = min(7, int(t / .15))
-    q = t - pos * .15
-    a = .075 * env(q, .118) * voice(freq(lead[pos]) * q) if lead[pos] else 0
-    b = .050 * env(q, .135) * sin(tau * freq(bass[pos]) * q) if bass[pos] else 0
-    return a + b
-
-
-for i, (lead, bass) in enumerate(melody):
-    write('music-' + str(i), 1.2, lambda t: song(t, lead, bass))

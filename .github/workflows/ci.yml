@@ -33,7 +33,7 @@ jobs:
       - name: Verify packaged notices, launcher icons and sound assets
         run: |
           app=dev.studio149.biteback
-          for asset in resources/THIRD-PARTY-NOTICES.txt appmeta/icon_front_8x8.png appmeta/icon_back_11x11.png appmeta/settings.json sounds/{shoot,hit,food,crash,milestone,music-{0,1,2,3}}.snd; do
+          for asset in resources/THIRD-PARTY-NOTICES.txt appmeta/icon_front_8x8.png appmeta/icon_back_11x11.png appmeta/settings.json sounds/{shoot,hit,food,crash,milestone}.snd; do
             source="src/$asset"
             if [[ "$asset" == sounds/* ]]; then source="src/resources/$asset"; fi
             tar -xOzf "dist/$app.tgz" "$app/$asset" | cmp - "$source"

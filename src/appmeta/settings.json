@@ -7,12 +7,6 @@
       "label": "Sound effects",
       "description": "Short cues for shots, hits, food and crashes.",
       "default": true
-    },
-    "music": {
-      "type": "boolean",
-      "label": "Music",
-      "description": "A soft chiptune while playing.",
-      "default": true
     }
   }
 }

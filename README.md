@@ -25,7 +25,7 @@ The 72 × 16 front display has a 36 × 7 playfield between two one-pixel rails. 
 
 ## Sound
 
-The five original game cues and the quiet chiptune are enabled by default. In the Bar’s app picker, open **Biteback → Setup** to turn **Sound effects** and **Music** on or off separately. The tune only plays during a round. A cue takes over the speaker briefly, then the tune continues with the next phrase. Neither setting changes the Bar’s volume.
+Only gameplay cues play: fire, impact, food, crash, and milestones. In the Bar’s app picker, open **Biteback → Setup → Sound effects** to mute them. Biteback does not change the Bar’s volume.
 
 ## Try it on a BUSY Bar
 
@@ -52,4 +52,4 @@ Setup restores the lockfile and a pinned copy of the official BUSY Bar emulator.
 
 ## Project
 
-Studio 149 · `dev.studio149.biteback` · 0.4.1 playtest. The project builds TypeScript into the native JavaScript app using the official BUSY CLI. AI assisted with the design, implementation, artwork, tests and documentation under Studio 149’s direction. [MIT license](LICENSE) · [Bundled third-party notices](src/resources/THIRD-PARTY-NOTICES.txt)
+Studio 149 · `dev.studio149.biteback` · 0.4.2 playtest. The project builds TypeScript into the native JavaScript app using the official BUSY CLI. AI assisted with the design, implementation, artwork, tests and documentation under Studio 149’s direction. [MIT license](LICENSE) · [Bundled third-party notices](src/resources/THIRD-PARTY-NOTICES.txt)
