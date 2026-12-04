@@ -25,6 +25,7 @@ Model tests also cover cooldown, swept hits on the nearest block, bounded bullet
 | [Steering through the gap](../screenshots/front-2.png) | [Round result and best length](../screenshots/back-2.png) |
 | [Title](../screenshots/front-3.png) | |
 | [New points best](../screenshots/front-4.png) | |
+| [Head wrapping left while the tail is still on the right](../screenshots/front-5.png) | |
 
 The README preview enlarges the first front capture with nearest-neighbor scaling. The native PNGs are unedited emulator captures. The emulator revision, SDK, compiler and Node versions are pinned in [versions.json](../scripts/versions.json) and the npm lockfile. Each CI run retains the installable package and its own smoke report. [CI runs](https://github.com/Studio-149/Biteback/actions)
 

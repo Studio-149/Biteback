@@ -194,8 +194,9 @@ try {
   const breakthrough = Number((await record()).data?.['best-points-v1']);
   checked('Crossing the shot-opened cell awards five points', breakthrough >= 15 && breakthrough % 10 === 5);
   await waitFront('Snake reaches the open right edge', raw => has(cells(raw, green), 35, 4), 11000);
-  await waitFront('Head wraps from right to left with the tail still on the right', raw =>
+  const wrapped = await waitFront('Head wraps from right to left with the tail still on the right', raw =>
     has(cells(raw, green), 0, 4) && has(cells(raw, green), 35, 4));
+  if (process.env.BITEBACK_CAPTURE === '1') await capture('wrap', wrapped);
   await press('up');
   await waitFront('Clockwise detent turns a rightward snake down', raw =>
     cells(raw, green).some(cell => cell.x < 5 && cell.y === 5));
@@ -268,7 +269,7 @@ try {
   await verifyOutcome('A second launch exits cleanly', true);
 
   if (process.env.BITEBACK_CAPTURE === '1') {
-    const files = { 'front-1': 'shot-front', 'front-2': 'turn-front', 'front-3': 'ready-front',
+    const files = { 'front-1': 'shot-front', 'front-2': 'turn-front', 'front-3': 'ready-front', 'front-4': 'result-front', 'front-5': 'wrap-front',
       'back-1': 'ready-back', 'back-2': 'result-back' };
     await mkdir(join(root, 'screenshots'), { recursive: true });
     for (const [target, src] of Object.entries(files)) {
