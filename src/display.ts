@@ -7,9 +7,14 @@ const PANEL_H = HEIGHT * 2 + 2;
 const COLORS = [
   ". c #000000", "s c #75C532", "g c #91E644", "h c #E7FFA2",
   "b c #D74C53", "r c #F27769", "f c #FFAF39", "a c #FFD668", "w c #F5F3DC",
-  "l c #27534B", "u c #FFF288",
+  "l c #27534B", "u c #FFF288", "q c #514065",
 ];
 const GLYPHS: Record<string, string> = {
+  0: "0110/1001/1001/1001/0110", 1: "0100/1100/0100/0100/1110",
+  2: "1110/0001/0110/1000/1111", 3: "1110/0001/0110/0001/1110",
+  4: "1001/1001/1111/0001/0001", 5: "1111/1000/1110/0001/1110",
+  6: "0110/1000/1110/1001/0110", 7: "1111/0001/0010/0100/0100",
+  8: "0110/1001/0110/1001/0110", 9: "0110/1001/0111/0001/0110",
   A: "0110/1001/1111/1001/1001", B: "1110/1001/1110/1001/1110",
   C: "0111/1000/1000/1000/0111", D: "1110/1001/1001/1001/1110",
   E: "1111/1000/1110/1000/1111", H: "1001/1001/1111/1001/1001",
@@ -56,8 +61,10 @@ function arena(game: Game, ready: boolean): string {
     for (const block of game.blocks) tile(block.x, block.y, "r", "b", "b", "b");
     if (game.food) tile(game.food.x, game.food.y, ".", "w", "f", "f");
 
-    rows[0].fill("l");
-    rows[PANEL_H - 1].fill("l");
+    const rail = game.flash && game.status === "playing" ? "a" : "l";
+    rows[0].fill(rail);
+    rows[PANEL_H - 1].fill(rail);
+    for (const p of game.openings) tile(p.x, p.y, ".", ".", ".", "q");
 
     for (let i = game.snake.length - 1; i > 0; i--) {
       const p = game.snake[i];
@@ -83,8 +90,13 @@ function arena(game: Game, ready: boolean): string {
     const badge = game.status === "paused" ? "PAUSED" : game.status === "over" ? "CRASH" : game.status === "won" ? "CLEAR" : "";
     if (badge) {
       const w = badge.length * 5 - 1, left = Math.floor((PANEL_W - w) / 2);
-      for (let y = 2; y <= 10; y++) rows[y].fill(".", left - 2, left + w + 2);
-      label(rows, badge, left, 4, game.status === "over" ? "r" : "a", false);
+      const paused = game.status === "paused";
+      for (let y = 1; y <= (paused ? 10 : 14); y++) rows[y].fill(".", left - 2, left + w + 2);
+      label(rows, badge, left, paused ? 4 : 2, game.status === "over" ? "r" : "a", false);
+      if (!paused) {
+        const points = String(game.score);
+        label(rows, points, Math.floor((PANEL_W - points.length * 5 + 1) / 2), 9, "w", false);
+      }
     }
   }
   return ["! XPM2", PANEL_W + " " + PANEL_H + " " + COLORS.length + " 1",
@@ -96,7 +108,7 @@ function rearText(id: string, text: string, x: number, y: number, font: "bold" |
     color: bright ? "#FFFFFFFF" : "#AAAAAAFF", z_index: 1 };
 }
 
-export function frame(game: Game, ready: boolean, best: number): Elements {
+export function frame(game: Game, ready: boolean, best: number, bestScore: number): Elements {
   const playing = !ready && game.status === "playing";
   const paused = !ready && game.status === "paused";
   const title = ready ? "BITEBACK" : playing ? "HUNTING" : paused ? "PAUSED" : game.status === "won" ? "BOARD CLEAR" : "ROUND OVER";
@@ -110,22 +122,24 @@ export function frame(game: Game, ready: boolean, best: number): Elements {
     { type: "rectangle", id: "bb-back", display: "back", x: 0, y: 0, width: 148, height: 80,
       fill: "solid", fill_colors: ["#000000FF"], border_width: 0, z_index: 0 },
     rearText("bb-title", title, 2, 1, "bold", true),
-    rearText("bb-run", "LENGTH  " + game.snake.length, 2, 19, "small", true),
-    rearText("bb-best", "BEST  " + (best || "-"), 81, 19, "small", true),
-    { type: "rectangle", id: "bb-rule", display: "back", x: 2, y: 32, width: 140, height: 1,
+    rearText("bb-run", "PTS " + game.score, 2, 17, "small", true),
+    rearText("bb-best", "BEST " + (bestScore || "-"), 81, 17, "small", true),
+    rearText("bb-length", "LEN " + game.snake.length, 2, 30, "small", true),
+    rearText("bb-best-length", "MAX " + (best || "-"), 81, 30, "small", false),
+    { type: "rectangle", id: "bb-rule", display: "back", x: 2, y: 43, width: 140, height: 1,
       fill: "solid", fill_colors: ["#555555FF"], border_width: 0, z_index: 1 },
-    rearText("bb-prompt", line1, 2, 37, "small", true),
-    rearText("bb-action", line2, 2, 50, "small", true),
-    rearText("bb-exit", line3, 2, 65, "small", false),
+    rearText("bb-prompt", line1, 2, 46, "small", true),
+    rearText("bb-action", line2, 2, 57, "small", true),
+    rearText("bb-exit", line3, 2, 68, "small", false),
   ];
 }
 
 /** A failed draw can be a lost reply. Invalidate the cache before sending so the next frame repairs it. */
 export function createPresenter(send: (elements: Elements) => Promise<unknown>) {
   let shown: Record<string, string> | undefined;
-  return async (game: Game, ready: boolean, best: number): Promise<void> => {
+  return async (game: Game, ready: boolean, best: number, bestScore: number): Promise<void> => {
     const next: Record<string, string> = {};
-    const changed = frame(game, ready, best).filter(element => {
+    const changed = frame(game, ready, best, bestScore).filter(element => {
       const signature = element.type === "xpmbitmap" ? element.data : JSON.stringify(element);
       next[element.id] = signature;
       return shown?.[element.id] !== signature;

@@ -154,10 +154,13 @@ try {
   checked('Top and bottom are single-pixel rails, not side walls',
     [0, 15].every(y => Array.from({ length: 72 }, (_, x) => rgb(opening, x, y)).every(c => c === '39,83,75')) &&
     [0, 71].every(x => rgb(opening, x, 7) === '0,0,0'));
+  const savePath = '/ext/apps_data/jsrunner/' + id + '.localstorage.json';
+  const record = async () => JSON.parse(await request('/api/storage/read?path=' + encodeURIComponent(savePath)));
   await waitFront('Eating the opening food grows four segments to five', raw => {
     const snake = cells(raw, green);
     return snake.length === 5 && has(snake, 9, 4);
   });
+  checked('The first bite saves exactly ten points', Number((await record()).data?.['best-points-v1']) === 10);
   await delay(110); // Give the food cue time to begin before replacing it with the shot.
   await press('start');
   const amber = (r, g, b) => r === 255 && g === 242 && b === 136;
@@ -179,6 +182,8 @@ try {
     return !has(blocks, 15, 4) && has(blocks, 15, 3) && has(blocks, 15, 5);
   });
   await waitFront('Snake travels through the opening', raw => has(cells(raw, green), 16, 4), 5500);
+  const breakthrough = Number((await record()).data?.['best-points-v1']);
+  checked('Crossing the shot-opened cell awards five points', breakthrough >= 15 && breakthrough % 10 === 5);
   await waitFront('Snake reaches the open right edge', raw => has(cells(raw, green), 35, 4), 11000);
   await waitFront('Head wraps from right to left with the tail still on the right', raw =>
     has(cells(raw, green), 0, 4) && has(cells(raw, green), 35, 4));
@@ -208,6 +213,9 @@ try {
   const crashed = await waitFront('A vertical wall collision displays the red crash badge',
     raw => cells(raw, coral).length > 16, 5000);
   const result = await capture('result', crashed);
+  checked('The front result includes readable score pixels below CRASH',
+    Array.from({ length: 5 }, (_, y) => y+9).some(y =>
+      Array.from({ length: 16 }, (_, x) => x+28).some(x => rgb(result.front, x, y) === '245,243,220')));
   await delay(650);
   const cues = (await sounds()).map(path => path.split('/').at(-1));
   checked('Gameplay plays the tune, shot, impact, food and crash assets', ['music-0.snd','music-1.snd','shoot.snd','hit.snd','food.snd','crash.snd'].every(cue => cues.includes(cue)));
@@ -218,9 +226,9 @@ try {
   await verifyOutcome('All game states ran without an exception', false);
   await press('back');
   await verifyOutcome('Back exits the app cleanly', true);
-  const savePath = '/ext/apps_data/jsrunner/' + id + '.localstorage.json';
-  const saved = JSON.parse(await request('/api/storage/read?path=' + encodeURIComponent(savePath)));
+  const saved = await record();
   checked('The native storage record retains the grown length', Number(saved.data?.['best-length-v1']) >= 5);
+  checked('Points and length have separate persistent records', Number(saved.data?.['best-points-v1']) >= breakthrough);
   const settingsPath = '/api/apps/settings?app_id=' + encodeURIComponent(id);
   const settings = JSON.parse(await request(settingsPath));
   await request(settingsPath, 'PUT', { version: settings.version, values: { music: false, effects: false } });

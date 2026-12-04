@@ -15,11 +15,17 @@ Biteback is a growing Snake survival game for the BUSY Bar. Eat a piece of food 
 | Press the wheel (OK) | Start a round, pause or resume play, or retry after a crash. |
 | Press Back | Exit the app. |
 
-The 72 × 16 front display has a 36 × 7 playfield between two one-pixel rails. The snake advances on its own. Eat the first food straight ahead, then decide whether to turn or fire before you reach the first block. The snake and bullets wrap left to right and right to left. Hitting a top or bottom rail, your body, or an intact block ends the run. The rear display shows your current length and personal best. The Bar remembers the best length across launches and upgrades.
+The 72 × 16 front display has a 36 × 7 playfield between two one-pixel rails. The snake advances on its own. Eat the first food straight ahead, then decide whether to turn or fire before you reach the first block. The snake and bullets wrap left to right and right to left. Hitting a top or bottom rail, your body, or an intact block ends the run. The rear display shows points, length, and both personal bests. The front shows your final score after a crash. Your previous longest-snake record carries over.
+
+## Score and progression
+
+- **+10** for eating food.
+- **+5** for the first successful crossing of a cell you opened with a shot. The gap has a small violet marker. Firing or hitting a block alone scores nothing.
+- **+20** each at lengths 8 and 12. At 8, a new gate appears away from the head. At 12, the snake speeds up. A brief rail flash and sound mark both milestones.
 
 ## Sound
 
-The four original game cues and the quiet chiptune are enabled by default. In the Bar’s app picker, open **Biteback → Setup** to turn **Sound effects** and **Music** on or off separately. The tune only plays during a round. A cue takes over the speaker briefly, then the tune continues with the next phrase. Neither setting changes the Bar’s volume.
+The five original game cues and the quiet chiptune are enabled by default. In the Bar’s app picker, open **Biteback → Setup** to turn **Sound effects** and **Music** on or off separately. The tune only plays during a round. A cue takes over the speaker briefly, then the tune continues with the next phrase. Neither setting changes the Bar’s volume.
 
 ## Try it on a BUSY Bar
 
@@ -46,4 +52,4 @@ Setup restores the lockfile and a pinned copy of the official BUSY Bar emulator.
 
 ## Project
 
-Studio 149 · `dev.studio149.biteback` · 0.2.0 playtest. The project builds TypeScript into the native JavaScript app using the official BUSY CLI. AI assisted with the design, implementation, artwork, tests and documentation under Studio 149’s direction. [MIT license](LICENSE) · [Bundled third-party notices](src/resources/THIRD-PARTY-NOTICES.txt)
+Studio 149 · `dev.studio149.biteback` · 0.3.0 playtest. The project builds TypeScript into the native JavaScript app using the official BUSY CLI. AI assisted with the design, implementation, artwork, tests and documentation under Studio 149’s direction. [MIT license](LICENSE) · [Bundled third-party notices](src/resources/THIRD-PARTY-NOTICES.txt)

@@ -1,6 +1,6 @@
-# Biteback 0.2.0 playtest
+# Biteback 0.3.0 playtest
 
-On 4 December 2026 the game passed 19 tests and 32 checks on the official BUSY Bar emulator. The smoke check builds, installs and plays the package on stock firmware 1.5.1 with API 27.16.0. Controls are sent through the same input API exposed by the device. Assertions inspect the rendered displays, runtime log and saved record.
+On 4 December 2026 the game passed 22 tests and 36 checks on the official BUSY Bar emulator. The smoke check builds, installs and plays the package on stock firmware 1.5.1 with API 27.16.0. Controls are sent through the same input API exposed by the device. Assertions inspect the rendered displays, runtime log and saved record.
 
 | What was exercised | Observed result |
 | --- | --- |
@@ -10,6 +10,7 @@ On 4 December 2026 the game passed 19 tests and 32 checks on the official BUSY B
 | Steering | Clockwise turns a right-moving snake down. A counterclockwise input then turns it right. |
 | Pause | OK freezes the board. Turning and firing during pause leave it frozen. OK resumes movement. |
 | Crash and retry | A collision shows the result and best length. Retry restores the four-segment snake and the original obstacle. |
+| Points | Stock firmware verified 10 for the first bite, 5 for crossing the blasted cell, a front result score and separately saved records. Model tests verify no repeat award and 65/125 points at lengths 8/12 with one gap. |
 | Audio | A quiet tune plays in-round. Fire, hit, food, and crash use separate cues; the title and pause are silent, and both settings can be disabled. |
 | Record and exit | Back exits cleanly. A second launch displays the saved best length and also exits cleanly. |
 
@@ -27,4 +28,4 @@ The README preview enlarges the first front capture with nearest-neighbor scalin
 
 ## Physical playtest
 
-Try two openings on a BUSY Bar. In the first, eat the food and shoot straight through the barrier. In the second, save the shot and turn around it. Check whether you can reach Start without losing your place on the wheel and whether one detent gives one predictable corner. Then stay on a clear row until you exit one side and reappear on the other. Snake movement remains 300 ms per step, the bullet advances every 100 ms while visible, and firing recharges after three snake steps. Actual drawing throughput can stretch these intervals; physical feel for this build remains to be tested.
+Try two openings on a BUSY Bar. In the first, eat the food and shoot straight through the barrier. In the second, save the shot and turn around it. Check whether you can reach Start without losing your place on the wheel and whether one detent gives one predictable corner. Then stay on a clear row until you exit one side and reappear on the other. Snake movement is 300 ms per step initially and 250 ms from length 12, the bullet advances every 100 ms while visible, and firing recharges after three snake steps. Actual drawing throughput can stretch these intervals; physical feel for this build remains to be tested.

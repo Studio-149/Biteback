@@ -2,6 +2,7 @@ export const WIDTH = 36;
 export const HEIGHT = 7;
 export const TICK_MS = 300;
 export const FRAME_MS = 100;
+export const FAST_TICK_MS = 250;
 const SHOT_RANGE = 18;
 export const SHOT_COOLDOWN_TICKS = 3;
 
@@ -21,6 +22,9 @@ export interface Game {
   shot: { at: Point; direction: Direction; remaining: number } | null;
   impact: Point | null;
   score: number;
+  openings: Point[];
+  stage: number;
+  flash: number;
 }
 
 // Right, down, left, up. A positive detent turns clockwise.
@@ -59,6 +63,9 @@ export function newGame(random: () => number = Math.random): Game {
     shot: null,
     impact: null,
     score: 0,
+    openings: [],
+    stage: 0,
+    flash: 0,
   };
 }
 
@@ -103,6 +110,7 @@ export function advanceShot(game: Game, stride = 2): boolean {
     if (index >= 0) {
       game.blocks.splice(index, 1);
       game.impact = { x, y };
+      game.openings.push(game.impact);
       game.shot = null;
       break;
     }
@@ -145,9 +153,30 @@ function nextFood(game: Game, random: () => number): Point | null {
   return { x: chosen % WIDTH, y: Math.floor(chosen / WIDTH) };
 }
 
+/** Add one gated obstacle well away from the head, snake and existing barriers. */
+function addGate(game: Game): void {
+  const head = game.snake[0];
+  const distanceX = (x: number, other: number) => {
+    const d = Math.abs(x - other);
+    return Math.min(d, WIDTH - d);
+  };
+  for (let offset = 9; offset < WIDTH - 8; offset++) {
+    const x = wrap(head.x + offset);
+    for (const top of [1, HEIGHT - 4]) {
+      const wall = [0, 1, 2].map(n => ({ x, y: top + n }));
+      if (wall.some(p => game.snake.some(seg => at(seg, p.x, p.y)) ||
+        game.openings.some(gap => at(gap, p.x, p.y)) ||
+        game.blocks.some(b => distanceX(b.x, x) <= 1 && Math.abs(b.y - p.y) <= 1))) continue;
+      game.blocks.push(...wall);
+      return;
+    }
+  }
+}
+
 export function step(game: Game, random: () => number = Math.random): void {
   if (game.status !== 'playing') return;
   if (game.cooldown > 0) game.cooldown--;
+  if (game.flash > 0) game.flash--;
   const pending = game.turns.shift();
   if (pending) game.direction = ((game.direction + pending + 4) % 4) as Direction;
 
@@ -170,8 +199,21 @@ export function step(game: Game, random: () => number = Math.random): void {
 
   if (!growing) game.snake.pop();
   game.snake.unshift({ x, y });
+  const opening = game.openings.findIndex(p => at(p, x, y));
+  if (opening >= 0) {
+    game.openings.splice(opening, 1);
+    game.score += 5;
+  }
   if (growing) {
-    game.score++;
+    game.score += 10;
+    const length = game.snake.length;
+    const stage = length >= 12 ? 2 : length >= 8 ? 1 : 0;
+    if (stage > game.stage) {
+      game.stage = stage;
+      game.score += 20;
+      game.flash = 2;
+      if (stage === 1) addGate(game);
+    }
     game.food = nextFood(game, random);
     if (!game.food) game.status = 'won';
   }

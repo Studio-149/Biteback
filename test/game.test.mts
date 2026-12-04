@@ -17,19 +17,19 @@ test('the fresh round has four segments, a clear first meal and a breakable wall
   }
 });
 
-test('each food adds exactly one permanent segment and one point', () => {
+test('each food adds exactly one permanent segment and ten points', () => {
   const g = make();
   for (let i = 0; i < 3; i++) step(g);
   assert.equal(g.snake.length, 4);
   step(g, () => 0.99);
   assert.equal(g.snake.length, 5);
-  assert.equal(g.score, 1);
+  assert.equal(g.score, 10);
   assert(g.food);
   assert(![...g.snake, ...g.blocks].some(p => p.x === g.food.x && p.y === g.food.y));
   g.food = { x: 10, y: 4 };
   step(g);
   assert.equal(g.snake.length, 6);
-  assert.equal(g.score, 2);
+  assert.equal(g.score, 20);
 });
 
 test('two detents buffer at most two relative turns, one per movement tick', () => {
@@ -223,4 +223,63 @@ test('taking the last empty cell completes a round even with no place to spawn f
   assert.equal(g.status, 'won');
   assert.equal(g.food, null);
   assert.equal(g.snake.length, WIDTH * HEIGHT);
+});
+
+test('shooting awards nothing; first successful passage pays five only once', () => {
+  const g = make();
+  g.blocks = [{ x: 7, y: 4 }];
+  g.food = { x: 6, y: 4 };
+  step(g);
+  assert.equal(g.score, 10);
+  assert(fire(g));
+  assert.equal(g.score, 10);
+  assert.equal(g.openings.length, 1);
+  advanceShot(g);
+  assert.equal(g.impact, null);
+  g.food = null;
+  step(g);
+  assert.equal(g.score, 15);
+  assert.equal(g.openings.length, 0);
+  for (let i = 0; i < WIDTH; i++) step(g);
+  assert.equal(g.score, 15);
+});
+
+test('passing a gap while eating still awards both points; a failed move never awards a gap', () => {
+  const g = make();
+  g.openings = [{ x: 6, y: 4 }];
+  g.food = { x: 6, y: 4 };
+  step(g);
+  assert.equal(g.score, 15);
+  const c = make();
+  c.openings = [{ x: 6, y: 4 }];
+  c.snake = [{ x: 5, y: 4 }, { x: 6, y: 4 }, { x: 7, y: 4 }];
+  step(c);
+  assert.equal(c.reason, 'self');
+  assert.equal(c.score, 0);
+});
+
+test('length 8 and 12 hit 65 and 125 with one gap, and the gate leaves a clear opening', () => {
+  for (const seed of [0, 0.25, 0.99999]) {
+    const g = newGame(() => seed);
+    g.openings = [{ x: 6, y: 4 }];
+    for (let i = 0; i < 8; i++) {
+      const head = g.snake[0];
+      g.food = { x: head.x + 1, y: 4 };
+      step(g, () => seed);
+      assert.equal(g.status, 'playing');
+      if (i === 3) {
+        assert.equal(g.score, 65);
+        assert.equal(g.stage, 1);
+        assert.equal(g.flash, 2);
+        assert.equal(g.blocks.length, 12);
+        assert(g.blocks.every(b => b.x < head.x + 2 || b.x > head.x + 5 || b.y !== 4));
+      }
+    }
+    assert.equal(g.score, 125);
+    assert.equal(g.stage, 2);
+    assert.equal(g.flash, 2);
+    g.food = null;
+    step(g);
+    assert.equal(g.score, 125);
+  }
 });

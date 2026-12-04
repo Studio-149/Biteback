@@ -38,6 +38,8 @@ write('hit', .130, lambda t:
 write('food', .180, lambda t: pitched(t, .180, [523.25, 659.25, 880], .22))
 write('crash', .300, lambda t: pitched(t, .300, [349.23, 261.63, 130.81], .25))
 
+write('milestone', .260, lambda t: pitched(t, .260, [523.25, 783.99, 1046.50, 1318.51], .23))
+
 # Four 4/4 phrases, 200 BPM felt in half time, with an original syncopated lead.
 # Keep the music quieter than the cues; phone / Bar system volume is unchanged.
 melody = [

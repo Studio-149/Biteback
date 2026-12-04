@@ -1,17 +1,36 @@
 import { device } from "@shared/device";
 import manifest from "./appmeta/manifest.json";
-import { advanceShot, fire, FRAME_MS, newGame, step, TICK_MS, togglePause, turn, WIDTH } from "./game.ts";
+import { advanceShot, FAST_TICK_MS, fire, FRAME_MS, newGame, step, TICK_MS, togglePause, turn, WIDTH } from "./game.ts";
 import { createPresenter } from "./display.ts";
 import { createAudio, type Cue } from "./audio.ts";
 
 const present = createPresenter(elements =>
   device.DisplayDraw({ application_name: manifest.id, priority: 50, elements }));
 const BEST_KEY = "best-length-v1";
+const SCORE_KEY = "best-points-v1";
+const CLOCK_MS = FRAME_MS / 2;
 const LEGACY_MAX_LENGTH = WIDTH * 8; // Older builds had one extra playable row.
 
-function readBest(): number {
-  const raw = localStorage.getItem(BEST_KEY);
-  return raw !== null && /^\d{1,3}$/.test(raw) && Number(raw) <= LEGACY_MAX_LENGTH ? Number(raw) : 0;
+function record(key: string, maximum: number) {
+  function read(): number {
+    const raw = localStorage.getItem(key);
+    return raw !== null && /^\d{1,4}$/.test(raw) && Number(raw) <= maximum ? Number(raw) : 0;
+  }
+  let saved = 0;
+  try { saved = read(); } catch { /* Retry before the next write. */ }
+  let best = saved;
+  return {
+    value: () => best,
+    update(n: number) {
+      best = Math.max(best, n);
+      if (best <= saved) return;
+      try {
+        best = Math.max(best, read());
+        localStorage.setItem(key, String(best));
+        saved = best;
+      } catch { /* Preserve the in-memory best and retry on the next save. */ }
+    },
+  };
 }
 
 function main(): void {
@@ -25,9 +44,8 @@ function main(): void {
     cfg => { audioSettings = { effects: cfg.values?.effects !== false, music: cfg.values?.music !== false }; },
     () => { /* Fail silent; never touch the system volume. */ },
   );
-  let best = 0;
-  let savedBest = 0;
-  try { savedBest = best = readBest(); } catch { /* Retry before the next record write. */ }
+  const lengthRecord = record(BEST_KEY, LEGACY_MAX_LENGTH);
+  const scoreRecord = record(SCORE_KEY, 9_999);
 
   let game = newGame();
   let ready = true;
@@ -36,17 +54,13 @@ function main(): void {
   let dirty = false;
   let errorReported = false;
   let elapsed = 0;
+  let shotElapsed = 0;
   let tickTimer: number | undefined;
   let retryTimer: number | undefined;
 
   function saveRecord() {
-    best = Math.max(best, game.snake.length);
-    if (best <= savedBest) return;
-    try {
-      best = Math.max(best, readBest());
-      localStorage.setItem(BEST_KEY, String(best));
-      savedBest = best;
-    } catch { /* The current record remains in memory. Retry on growth, round end or exit. */ }
+    lengthRecord.update(game.snake.length);
+    scoreRecord.update(game.score);
   }
 
   async function draw(): Promise<void> {
@@ -55,7 +69,7 @@ function main(): void {
     drawing = true;
     dirty = false;
     try {
-      await present(game, ready, best);
+      await present(game, ready, lengthRecord.value(), scoreRecord.value());
       errorReported = false;
     } catch {
       if (!stopped) {
@@ -78,17 +92,21 @@ function main(): void {
       tickTimer = undefined;
       // Never advance through invisible turns while the device is catching up.
       if (!drawing && !dirty && retryTimer === undefined) {
-        const shotChanged = advanceShot(game);
+        shotElapsed += CLOCK_MS;
+        const shotChanged = shotElapsed >= FRAME_MS && advanceShot(game);
+        if (shotElapsed >= FRAME_MS) shotElapsed = 0;
         let cue: Cue | undefined = game.impact && shotChanged ? 'hit' : undefined;
-        elapsed += FRAME_MS;
-        const move = elapsed >= TICK_MS;
+        elapsed += CLOCK_MS;
+        const move = elapsed >= (game.stage >= 2 ? FAST_TICK_MS : TICK_MS);
         if (move) {
           elapsed = 0;
-          const priorLength = game.snake.length;
+          const priorScore = game.score;
+          const stage = game.stage;
           step(game);
-          if (game.snake.length > priorLength || game.status !== "playing") saveRecord();
+          if (game.score > priorScore || game.status !== "playing") saveRecord();
           if (game.status === 'over') cue = 'crash';
-          else if (game.snake.length > priorLength) cue = 'food';
+          else if (game.stage > stage) cue = 'milestone';
+          else if (game.score - priorScore >= 10) cue = 'food';
         }
         if (cue === 'crash') {
           if (!audio.effect(cue)) void audio.silence(true);
@@ -97,7 +115,7 @@ function main(): void {
       }
       if (game.status === 'playing') audio.pulse();
       scheduleTick();
-    }, FRAME_MS);
+    }, CLOCK_MS);
   }
 
   const detach = listen("input", event => {
@@ -118,7 +136,7 @@ function main(): void {
     if (event.key === "ok") {
       if (ready || game.status === "over" || game.status === "won") {
         game = newGame();
-        elapsed = 0;
+        elapsed = shotElapsed = 0;
         ready = false;
       } else {
         togglePause(game);

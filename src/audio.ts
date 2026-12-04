@@ -1,5 +1,5 @@
-export type Cue = 'shoot' | 'hit' | 'food' | 'crash';
-const duration: Record<Cue, number> = { shoot: 105, hit: 130, food: 180, crash: 300 };
+export type Cue = 'shoot' | 'hit' | 'food' | 'crash' | 'milestone';
+const duration: Record<Cue, number> = { shoot: 105, hit: 130, food: 180, crash: 300, milestone: 260 };
 const musicDuration = 1_200;
 
 /**
