@@ -38,7 +38,7 @@ npm run app:install
 npm run app:run
 ```
 
-The installable file is `dist/dev.studio149.biteback.tgz`. The CI workflow also publishes the package as the **biteback-app** artifact. Device timing and the feel of turning and firing are the next physical playtest.
+The installable file is `dist/dev.studio149.biteback.tgz`. The CI workflow also publishes the package as the **biteback-app** artifact. The [hardware playtest](docs/VALIDATION.md#physical-endurance-043) records short and crowded runs with the 0.4.3 gameplay code.
 
 ## Run the emulator checks
 
@@ -56,4 +56,4 @@ See the [submission packet](docs/SUBMISSION.md) for the pinned manifest, checks 
 
 ## Project
 
-Studio 149 · `dev.studio149.biteback` · 0.4.3 playtest. The project builds TypeScript into the native JavaScript app using the official BUSY CLI. AI assisted with the design, implementation, artwork, tests and documentation under Studio 149’s direction. [MIT license](LICENSE) · [Bundled third-party notices](src/resources/THIRD-PARTY-NOTICES.txt)
+Studio 149 · `dev.studio149.biteback` · Version 1.0.0. The project builds TypeScript into the native JavaScript app using the official BUSY CLI. AI assisted with the design, implementation, artwork, tests and documentation under Studio 149’s direction. [MIT license](LICENSE) · [Bundled third-party notices](src/resources/THIRD-PARTY-NOTICES.txt)

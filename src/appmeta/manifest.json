@@ -2,7 +2,7 @@
   "format_version": 1,
   "id": "dev.studio149.biteback",
   "name": "Biteback",
-  "version": "0.4.3",
+  "version": "1.0.0",
   "api_version": "27.16.0",
   "description": "Grow a snake, break blocks and survive on the BUSY Bar.",
   "author": "Studio 149"

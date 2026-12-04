@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0
+
+- First submission-ready version. Steer with the wheel, grow with food, and fire through obstacles. The sides wrap, the rails are solid, and the Bar saves separate points and length records.
+- Fixed an audio ordering issue following a quick pause and resume. The latest gameplay cue now plays when the previous stop finishes. Pausing again or exiting discards it.
+- The movement, scoring, saved records and five sound assets carry forward from 0.4.3.
+
 ## 0.4.3
 
 - Kept the snake moving on time when bullets are in flight. Optional projectile redraws yield to the next movement frame.

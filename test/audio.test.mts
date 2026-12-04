@@ -44,3 +44,36 @@ test('pausing discards queued sounds and stops an in-flight play exactly once', 
   await silent;
   assert.deepEqual(events, ['shoot', 'stop']);
 });
+
+test('a cue after resume plays as soon as the previous stop finishes', async () => {
+  const heard: string[] = [];
+  const stop = Promise.withResolvers<void>();
+  const audio = createAudio(async name => { heard.push(name); }, () => stop.promise, () => true);
+  audio.effect('shoot');
+  await flush();
+  const pausing = audio.silence();
+  await flush();
+  audio.effect('food');
+  assert.deepEqual(heard, ['shoot']);
+  stop.resolve();
+  await pausing;
+  assert.deepEqual(heard, ['shoot', 'food']);
+  audio.effect('hit');
+  await flush();
+  assert.deepEqual(heard, ['shoot', 'food', 'hit']);
+});
+
+test('a second pause or exit discards a cue queued behind a pending stop', async () => {
+  const heard: string[] = [];
+  const stop = Promise.withResolvers<void>();
+  const audio = createAudio(async name => { heard.push(name); }, () => stop.promise, () => true);
+  audio.effect('shoot');
+  await flush();
+  const firstPause = audio.silence();
+  await flush();
+  audio.effect('food');
+  const exit = audio.silence();
+  stop.resolve();
+  await Promise.all([firstPause, exit]);
+  assert.deepEqual(heard, ['shoot']);
+});

@@ -1,6 +1,6 @@
-# Biteback 0.4.3 playtest
+# Biteback 1.0.0 release verification
 
-On 4 December 2026 the game passed 30 tests and 43 checks on the official BUSY Bar emulator. The smoke check builds, installs and plays the package on stock firmware 1.5.1 with API 27.16.0. Controls are sent through the same input API exposed by the device. Assertions inspect the rendered displays, runtime log and saved record.
+On 4 December 2026 the 1.0.0 candidate passed 33 project tests, TypeScript checking and 43 checks on the official BUSY Bar emulator. The smoke check builds, installs and plays the package on stock firmware 1.5.1 with API 27.16.0. Controls are sent through the same input API exposed by the device. Assertions inspect the rendered displays, runtime log and saved record.
 
 | What was exercised | Observed result |
 | --- | --- |
@@ -12,10 +12,14 @@ On 4 December 2026 the game passed 30 tests and 43 checks on the official BUSY B
 | Crash and retry | A collision shows the result and best length. Retry restores the four-segment snake and the original obstacle. |
 | Points | Stock firmware verified 10 for the first bite, 5 for crossing the blasted cell, a front result score and separately saved records. Model tests verify no repeat award and 65/125 points at lengths 8/12 with one gap. |
 | Readability | The new jade title and warm wordmark render on the front. The shot-ready pixel disappears on firing and comes back after the cooldown. Result details show a new points PB or shortfall; a tied score is not a new PB. |
-| Audio | Fire, hit, food, crash and milestones use short cues. There is no background track. The title and pause are silent, and native Setup can mute effects. |
+| Audio | Fire, hit, food, crash and milestones use short cues. There is no background track. The title and pause are silent, and native Setup can mute effects. Two regression tests cover cue order after a rapid pause and resume and cancellation on another pause or exit. |
 | Record and exit | Back exits cleanly. A second launch displays the saved best length and also exits cleanly. |
 
 Model tests also cover cooldown, swept hits on the nearest block, bounded bullet range, shots stopped by the body, bidirectional wrapping, self-collision, entering a vacating tail cell, the food-placement rules and a full board.
+
+## Upgrade from 0.4.3
+
+On an isolated stock emulator, an installed 0.4.3 game earned 10 points and reached length five with effects disabled. After installing 1.0.0 over it, both records and the mute setting persisted. Firing and pausing produced no sound while muted, and the game exited cleanly. The native archive used for the release smoke test was 91,368 bytes with SHA-256 `ad74f069c7c8366170304e8813311f703e469b34739417f5ad31a4917aa7e551`.
 
 ## Native captures
 
@@ -29,9 +33,9 @@ Model tests also cover cooldown, swept hits on the nearest block, bounded bullet
 
 The README preview enlarges the first front capture with nearest-neighbor scaling. The native PNGs are unedited emulator captures. The emulator revision, SDK, compiler and Node versions are pinned in [versions.json](../scripts/versions.json) and the npm lockfile. Each CI run retains the installable package and its own smoke report. [CI runs](https://github.com/Studio-149/Biteback/actions)
 
-## Physical playtest
+## Hardware coverage
 
-Try two openings on a BUSY Bar. In the first, eat the food and shoot straight through the barrier. In the second, save the shot and turn around it. Check whether you can reach Start without losing your place on the wheel and whether one detent gives one predictable corner. Then stay on a clear row until you exit one side and reappear on the other. Snake movement is 300 ms per step initially and 250 ms from length 12, the bullet advances every 100 ms while visible, and firing recharges after three snake steps. Actual drawing throughput can stretch these intervals; physical feel for this build remains to be tested.
+The 1.0.0 release was exercised in the stock emulator. The physical measurements below are from the earlier 0.4.x builds. Version 1.0.0 changes the ordering of cues after pause and resume. It uses the same movement, rendering, score storage, and settings as 0.4.3. A dense board can still briefly hitch after eating.
 
 ## Pickup cadence (0.4.1)
 

@@ -12,17 +12,19 @@ export function createAudio(
   let queued: Cue | undefined;
   let generation = 0;
 
+  function flushAfter(token: number) {
+    if (token !== generation) return;
+    pending = undefined;
+    const cue = queued;
+    queued = undefined;
+    if (cue) effect(cue);
+  }
+
   function request(name: string, milliseconds: number) {
     const time = now();
     until = time + milliseconds + 180; // Includes cold amplifier warm-up.
     const token = generation;
-    const task = play(name).catch(() => undefined).then(() => {
-      if (token !== generation) return;
-      pending = undefined;
-      const cue = queued;
-      queued = undefined;
-      if (cue) effect(cue);
-    });
+    const task = play(name).catch(() => undefined).then(() => flushAfter(token));
     pending = task;
   }
 
@@ -41,7 +43,7 @@ export function createAudio(
     until = 0;
     const task = Promise.resolve(active)
       .then(() => mayPlay ? stop().catch(() => undefined) : undefined)
-      .then(() => { if (token === generation) pending = undefined; });
+      .then(() => flushAfter(token));
     pending = task;
     return task;
   }
