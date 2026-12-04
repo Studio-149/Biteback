@@ -133,7 +133,11 @@ function rearText(id: string, text: string, x: number, y: number, font: "bold" |
     color: bright ? "#FFFFFFFF" : "#AAAAAAFF", z_index: 1 };
 }
 
-export function frame(game: Game, ready: boolean, best: number, bestScore: number, before: number): Elements {
+function frontFrame(game: Game, ready: boolean, before: number): Elements[number] {
+  return { type: "xpmbitmap", id: "arena", x: 0, y: 0, z_index: 0, data: arena(game, ready, before) };
+}
+
+function rearFrame(game: Game, ready: boolean, best: number, bestScore: number, before: number): Elements {
   const playing = !ready && game.status === "playing";
   const paused = !ready && game.status === "paused";
   const freshRecord = !ready && !playing && !paused && game.score > before;
@@ -144,7 +148,6 @@ export function frame(game: Game, ready: boolean, best: number, bestScore: numbe
       game.reason === "self" ? "Hit your own tail" : game.reason === "block" ? "Hit a block" : "Hit a wall";
   const line3 = playing ? "OK  Pause   BACK  Exit" : ready ? "SIDES  Wrap" : paused ? "BACK  Exit" : scoreResult(game.score, before);
   return [
-    { type: "xpmbitmap", id: "arena", x: 0, y: 0, z_index: 0, data: arena(game, ready, before) },
     { type: "rectangle", id: "bb-back", display: "back", x: 0, y: 0, width: 148, height: 80,
       fill: "solid", fill_colors: ["#000000FF"], border_width: 0, z_index: 0 },
     rearText("bb-title", title, 2, 1, "bold", true),
@@ -160,18 +163,23 @@ export function frame(game: Game, ready: boolean, best: number, bestScore: numbe
   ];
 }
 
-/** A failed draw can be a lost reply. Invalidate the cache before sending so the next frame repairs it. */
+export function frame(game: Game, ready: boolean, best: number, bestScore: number, before: number): Elements {
+  return [frontFrame(game, ready, before), ...rearFrame(game, ready, best, bestScore, before)];
+}
+
+/** Don't generate rear text payloads in the movement path unless the HUD is due. */
 export function createPresenter(send: (elements: Elements) => Promise<unknown>) {
   let shown: Record<string, string> | undefined;
-  return async (game: Game, ready: boolean, best: number, bestScore: number, before: number): Promise<void> => {
-    const next: Record<string, string> = {};
-    const changed = frame(game, ready, best, bestScore, before).filter(element => {
+  return async (game: Game, ready: boolean, best: number, bestScore: number, before: number, hud = true): Promise<void> => {
+    const next = { ...shown };
+    const elements = hud || !shown ? frame(game, ready, best, bestScore, before) : [frontFrame(game, ready, before)];
+    const changed = elements.filter(element => {
       const signature = element.type === "xpmbitmap" ? element.data : JSON.stringify(element);
       next[element.id] = signature;
       return shown?.[element.id] !== signature;
     });
     if (!changed.length) return;
-    shown = undefined;
+    shown = undefined; // A lost reply may hide a partial update; resend everything after failure.
     await send(changed);
     shown = next;
   };

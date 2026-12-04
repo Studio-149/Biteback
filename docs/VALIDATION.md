@@ -1,6 +1,6 @@
-# Biteback 0.4.2 playtest
+# Biteback 0.4.3 playtest
 
-On 4 December 2026 the game passed 27 tests and 43 checks on the official BUSY Bar emulator. The smoke check builds, installs and plays the package on stock firmware 1.5.1 with API 27.16.0. Controls are sent through the same input API exposed by the device. Assertions inspect the rendered displays, runtime log and saved record.
+On 4 December 2026 the game passed 30 tests and 43 checks on the official BUSY Bar emulator. The smoke check builds, installs and plays the package on stock firmware 1.5.1 with API 27.16.0. Controls are sent through the same input API exposed by the device. Assertions inspect the rendered displays, runtime log and saved record.
 
 | What was exercised | Observed result |
 | --- | --- |
@@ -41,3 +41,9 @@ A local time-instrumented stock-emulator comparison of the first bite measured s
 ## Effects only (0.4.2)
 
 The background loop and its four audio assets were removed. All five event cues and their mute setting remain. The upgrade probe installed 0.4.1 with music enabled and effects disabled, then confirmed that 0.4.2 stayed silent. The old settings file can retain an inert music value; the new app no longer reads it or offers it in Setup.
+
+## Rendering cadence (0.4.3)
+
+The app schedules each move against wall-clock time, with no burst of hidden catch-up moves. The front movement frame takes priority; projectile animation draws only when there is time before the next move. Projectile collisions still sweep each crossed cell. Score/length text updates on a later move; pause, crash, and retry refresh both displays.
+
+On the same physical BUSY Bar running firmware 1.5.1, a temporary instrumented build ran the first-food and scripted-shot routes without active screen polling. The previous timing was about 410 ms for ordinary moves, 543–574 ms immediately after the first bite, and 847 ms for the first move after firing. The new timing was 297–312 ms across both short routes, including 301/312 ms after the first bite and 305 ms after firing. This is a limited playtest benchmark, not a worst-case guarantee for very long games. The temporary app and benchmark data were removed and the production records were untouched.
