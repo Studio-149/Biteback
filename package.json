@@ -1,7 +1,7 @@
 {
   "name": "dev.studio149.biteback",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Grow a snake, break blocks and survive on the BUSY Bar.",
   "author": "Studio 149",
   "license": "MIT",

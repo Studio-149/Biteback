@@ -30,11 +30,13 @@ jobs:
         run: npm test
       - name: Typecheck, build and exercise the native app
         run: npm run smoke
-      - name: Verify packaged notices and launcher icons
+      - name: Verify packaged notices, launcher icons and sound assets
         run: |
           app=dev.studio149.biteback
-          for asset in resources/THIRD-PARTY-NOTICES.txt appmeta/icon_front_8x8.png appmeta/icon_back_11x11.png; do
-            tar -xOzf "dist/$app.tgz" "$app/$asset" | cmp - "src/$asset"
+          for asset in resources/THIRD-PARTY-NOTICES.txt appmeta/icon_front_8x8.png appmeta/icon_back_11x11.png appmeta/settings.json sounds/{shoot,hit,food,crash,music-{0,1,2,3}}.snd; do
+            source="src/$asset"
+            if [[ "$asset" == sounds/* ]]; then source="src/resources/$asset"; fi
+            tar -xOzf "dist/$app.tgz" "$app/$asset" | cmp - "$source"
           done
       - name: Keep the installable app
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0

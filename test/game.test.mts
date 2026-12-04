@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fire, HEIGHT, newGame, SHOT_COOLDOWN_TICKS, step, togglePause, turn, WIDTH } from '../src/game.ts';
+import { advanceShot, fire, HEIGHT, newGame, SHOT_COOLDOWN_TICKS, step, togglePause, turn, WIDTH } from '../src/game.ts';
 
 const make = () => newGame(() => 0.25);
 
@@ -56,62 +56,104 @@ test('two opposite turns move a cell in each chosen direction', () => {
   assert.deepEqual(g.snake[0], { x: 6, y: 5 });
 });
 
-test('fire breaks the nearest block in the current heading while preserving length and points', () => {
+test('a moving shot hits the first block only after traveling there', () => {
   const g = make();
   g.blocks.push({ x: 17, y: 4 });
   const before = g.snake.map(p => ({ ...p }));
-  fire(g);
-  assert.deepEqual(g.shot, { from: { x: 5, y: 4 }, to: { x: 15, y: 4 }, hit: true });
+  assert(fire(g));
+  assert.deepEqual(g.shot?.at, { x: 6, y: 4 });
+  assert(g.blocks.some(p => p.x === 15 && p.y === 4));
+  for (let frame = 0; frame < 4; frame++) advanceShot(g);
+  assert.deepEqual(g.shot?.at, { x: 14, y: 4 });
+  advanceShot(g);
+  assert.equal(g.shot, null);
+  assert.deepEqual(g.impact, { x: 15, y: 4 });
   assert.deepEqual(g.snake, before);
   assert.equal(g.score, 0);
   assert(g.blocks.some(p => p.x === 17 && p.y === 4));
   assert(!g.blocks.some(p => p.x === 15 && p.y === 4));
-  // Food between shooter and target survives.
   assert.deepEqual(g.food, { x: 9, y: 4 });
+  advanceShot(g);
+  assert.equal(g.impact, null);
 });
 
-test('repeated shots observe an exact cooldown; the next shot can clear the next block', () => {
+test('repeated shots observe the exact cooldown', () => {
   const g = make();
-  g.blocks.push({ x: 17, y: 4 });
   fire(g);
   for (let tick = 0; tick < SHOT_COOLDOWN_TICKS; tick++) {
     assert.equal(g.cooldown, SHOT_COOLDOWN_TICKS - tick);
-    fire(g);
-    assert(g.blocks.some(p => p.x === 17 && p.y === 4));
+    assert.equal(fire(g), false);
+    for (let frame = 0; frame < 3; frame++) advanceShot(g);
     step(g);
   }
   assert.equal(g.cooldown, 0);
-  fire(g);
-  assert(!g.blocks.some(p => p.x === 17 && p.y === 4));
+  assert(fire(g));
 });
 
-test('a shot stops at the body and never consumes or pierces it', () => {
+test('a shot stops at the body without piercing it or a later block', () => {
   const g = make();
   g.snake = [{ x: 5, y: 4 }, { x: 5, y: 3 }, { x: 6, y: 3 }, { x: 7, y: 3 }, { x: 7, y: 4 }];
   fire(g);
-  assert.deepEqual(g.shot, { from: { x: 5, y: 4 }, to: { x: 6, y: 4 }, hit: false });
+  assert.deepEqual(g.shot?.at, { x: 6, y: 4 });
+  advanceShot(g);
+  assert.equal(g.shot, null);
+  assert.equal(g.impact, null);
   assert(g.blocks.some(p => p.x === 15 && p.y === 4));
   assert.equal(g.snake.length, 5);
 });
 
-test('a missed shot reaches the arena edge and still uses the cooldown', () => {
+test('a bullet wraps horizontally, hits a block across the seam, and cannot loop forever', () => {
+  const g = make();
+  g.snake = [{ x: WIDTH - 1, y: 4 }];
+  g.blocks = [{ x: 2, y: 4 }];
+  fire(g);
+  assert.deepEqual(g.shot?.at, { x: 0, y: 4 });
+  advanceShot(g);
+  assert.deepEqual(g.impact, { x: 2, y: 4 });
+  const miss = make();
+  miss.blocks = [];
+  fire(miss);
+  for (let i = 0; i < 12; i++) advanceShot(miss);
+  assert.equal(miss.shot, null);
+  assert.equal(miss.impact, null);
+});
+
+test('shots unlike snakes simply disappear at the top and bottom walls', () => {
   const g = make();
   g.direction = 3;
   fire(g);
-  assert.deepEqual(g.shot?.to, { x: 5, y: 0 });
-  assert.equal(g.shot?.hit, false);
+  advanceShot(g);
+  assert.deepEqual(g.shot?.at, { x: 5, y: 1 });
+  advanceShot(g);
+  assert.equal(g.shot, null);
   assert.equal(g.cooldown, SHOT_COOLDOWN_TICKS);
 });
 
-test('shooting opens a permanent route; the perimeter still ends the round', () => {
+test('the snake wraps both ways and still grows on food across the seam', () => {
+  for (const [from, to, direction] of [[WIDTH - 1, 0, 0], [0, WIDTH - 1, 2]] as const) {
+    const g = make();
+    g.snake = [{ x: from, y: 4 }, { x: from + (direction === 0 ? -1 : 1), y: 4 }];
+    g.direction = direction;
+    g.food = { x: to, y: 4 };
+    step(g);
+    assert.equal(g.reason, null);
+    assert.deepEqual(g.snake[0], { x: to, y: 4 });
+    assert.equal(g.snake.length, 3);
+  }
+});
+
+test('vertical walls and occupied wrapped destinations still end a round', () => {
+  for (const [y, direction] of [[0, 3], [HEIGHT - 1, 1]] as const) {
+    const g = make();
+    g.snake = [{ x: 5, y }];
+    g.direction = direction;
+    step(g);
+    assert.equal(g.reason, 'wall');
+  }
   const g = make();
-  fire(g);
-  for (let i = 0; i < WIDTH - 6; i++) step(g, () => 0.77);
-  assert.equal(g.status, 'playing');
-  assert.deepEqual(g.snake[0], { x: WIDTH - 1, y: 4 });
+  g.snake = [{ x: WIDTH - 1, y: 4 }, { x: WIDTH - 1, y: 3 }, { x: 0, y: 3 }, { x: 0, y: 4 }, { x: 1, y: 4 }];
   step(g);
-  assert.equal(g.status, 'over');
-  assert.equal(g.reason, 'wall');
+  assert.equal(g.reason, 'self');
 });
 
 test('hitting an intact block ends the round and subsequent controls leave it frozen', () => {
@@ -151,6 +193,7 @@ test('pause clears queued input and freezes the snake and cooldown until resumed
   const paused = JSON.stringify(g);
   step(g);
   fire(g);
+  advanceShot(g);
   turn(g, -1);
   assert.equal(JSON.stringify(g), paused);
   togglePause(g);
@@ -162,7 +205,7 @@ test('pause clears queued input and freezes the snake and cooldown until resumed
 test('food prefers the accessible side of an obstacle partition', () => {
   for (const random of [0, 0.49, 0.99999]) {
     const g = make();
-    g.blocks = Array.from({ length: HEIGHT }, (_, y) => ({ x: 8, y }));
+    g.blocks = Array.from({ length: HEIGHT }, (_, y) => [{ x: 8, y }, { x: 0, y }]).flat();
     g.food = { x: 6, y: 4 };
     step(g, () => random);
     assert(g.food !== null && g.food.x < 8);

@@ -3,10 +3,11 @@ import { WIDTH, HEIGHT, type Game } from "./game.ts";
 
 type Elements = Parameters<typeof device.DisplayDraw>[0]["elements"];
 const PANEL_W = WIDTH * 2;
-const PANEL_H = HEIGHT * 2;
+const PANEL_H = HEIGHT * 2 + 2;
 const COLORS = [
   ". c #000000", "s c #75C532", "g c #91E644", "h c #E7FFA2",
   "b c #D74C53", "r c #F27769", "f c #FFAF39", "a c #FFD668", "w c #F5F3DC",
+  "l c #27534B", "u c #FFF288",
 ];
 const GLYPHS: Record<string, string> = {
   A: "0110/1001/1111/1001/1001", B: "1110/1001/1110/1001/1110",
@@ -36,7 +37,7 @@ function arena(game: Game, ready: boolean): string {
   for (let y = 0; y < PANEL_H; y++) rows.push(Array<string>(PANEL_W).fill("."));
 
   function tile(x: number, y: number, tl: string, tr: string, bl: string, br: string) {
-    const xx = x * 2, yy = y * 2;
+    const xx = x * 2, yy = y * 2 + 1;
     rows[yy][xx] = tl;
     rows[yy][xx + 1] = tr;
     rows[yy + 1][xx] = bl;
@@ -55,19 +56,8 @@ function arena(game: Game, ready: boolean): string {
     for (const block of game.blocks) tile(block.x, block.y, "r", "b", "b", "b");
     if (game.food) tile(game.food.x, game.food.y, ".", "w", "f", "f");
 
-    if (game.shot) {
-      const from = game.shot.from, to = game.shot.to;
-      let x = from.x * 2, y = from.y * 2;
-      const tx = to.x * 2, ty = to.y * 2;
-      const dx = Math.sign(tx - x), dy = Math.sign(ty - y);
-      while (x !== tx || y !== ty) {
-        x += dx; y += dy;
-        if (x >= 0 && x < PANEL_W && y >= 0 && y < PANEL_H) rows[y][x] = "a";
-      }
-      if (game.shot.hit && to.x >= 0 && to.x < WIDTH && to.y >= 0 && to.y < HEIGHT) {
-        tile(to.x, to.y, "w", ".", ".", "r");
-      }
-    }
+    rows[0].fill("l");
+    rows[PANEL_H - 1].fill("l");
 
     for (let i = game.snake.length - 1; i > 0; i--) {
       const p = game.snake[i];
@@ -78,6 +68,17 @@ function arena(game: Game, ready: boolean): string {
     const d = game.direction;
     tile(head.x, head.y, d === 2 || d === 3 ? "h" : "g", d === 0 || d === 3 ? "h" : "g",
       d === 1 || d === 2 ? "h" : "g", d === 0 || d === 1 ? "h" : "g");
+
+    if (game.shot) {
+      const { at, direction } = game.shot;
+      const x = at.x * 2, y = at.y * 2 + 1;
+      if (direction % 2 === 0) {
+        rows[y][x] = rows[y][x + 1] = "u";
+      } else {
+        rows[y][x] = rows[y + 1][x] = "u";
+      }
+    }
+    if (game.impact) tile(game.impact.x, game.impact.y, "w", ".", ".", "r");
 
     const badge = game.status === "paused" ? "PAUSED" : game.status === "over" ? "CRASH" : game.status === "won" ? "CLEAR" : "";
     if (badge) {
@@ -102,8 +103,8 @@ export function frame(game: Game, ready: boolean, best: number): Elements {
   const line1 = ready ? "OK  Start round" : playing ? "TURN  Steer" : paused ? "OK  Resume" : "OK  Play again";
   const line2 = ready ? "TURN  Steer   START  Fire" : playing ? (game.cooldown ? "SHOT  Cooling down" : "START  Fire") :
     paused ? "TURN / START  After resume" : game.status === "won" ? "Every free cell filled" :
-      game.reason === "self" ? "Hit your own tail" : game.reason === "block" ? "Hit a block" : "Hit the edge";
-  const line3 = playing ? "OK  Pause   BACK  Exit" : "BACK  Exit";
+      game.reason === "self" ? "Hit your own tail" : game.reason === "block" ? "Hit a block" : "Hit a wall";
+  const line3 = playing ? "OK  Pause   BACK  Exit" : ready ? "SIDES  Wrap" : "BACK  Exit";
   return [
     { type: "xpmbitmap", id: "arena", x: 0, y: 0, z_index: 0, data: arena(game, ready) },
     { type: "rectangle", id: "bb-back", display: "back", x: 0, y: 0, width: 148, height: 80,

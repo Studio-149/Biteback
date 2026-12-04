@@ -1,6 +1,8 @@
 export const WIDTH = 36;
-export const HEIGHT = 8;
+export const HEIGHT = 7;
 export const TICK_MS = 300;
+export const FRAME_MS = 100;
+const SHOT_RANGE = 18;
 export const SHOT_COOLDOWN_TICKS = 3;
 
 export type Point = { x: number; y: number };
@@ -16,15 +18,20 @@ export interface Game {
   reason: 'wall' | 'block' | 'self' | null;
   turns: Turn[];
   cooldown: number;
-  shot: { from: Point; to: Point; hit: boolean } | null;
+  shot: { at: Point; direction: Direction; remaining: number } | null;
+  impact: Point | null;
   score: number;
 }
 
 // Right, down, left, up. A positive detent turns clockwise.
 const headings: Point[] = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }];
 
-function inside(x: number, y: number): boolean {
-  return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT;
+function withinWalls(y: number): boolean {
+  return y >= 0 && y < HEIGHT;
+}
+
+function wrap(x: number): number {
+  return (x + WIDTH) % WIDTH;
 }
 
 function at(point: Point, x: number, y: number): boolean {
@@ -50,6 +57,7 @@ export function newGame(random: () => number = Math.random): Game {
     turns: [],
     cooldown: 0,
     shot: null,
+    impact: null,
     score: 0,
   };
 }
@@ -69,29 +77,39 @@ export function togglePause(game: Game): void {
   }
 }
 
-export function fire(game: Game): void {
-  if (game.status !== 'playing' || game.cooldown > 0) return;
-  const from = game.snake[0];
-  const heading = headings[game.direction];
-  let x = from.x + heading.x;
-  let y = from.y + heading.y;
-  let to = from;
-  let hit = false;
+export function fire(game: Game): boolean {
+  if (game.status !== 'playing' || game.cooldown > 0) return false;
+  game.shot = { at: game.snake[0], direction: game.direction, remaining: SHOT_RANGE };
+  game.cooldown = SHOT_COOLDOWN_TICKS;
+  advanceShot(game, 1);
+  return true;
+}
 
-  while (inside(x, y)) {
-    if (game.snake.some(p => at(p, x, y))) break;
-    to = { x, y };
+/** Sweep each crossed cell so faster bullets cannot jump over a block. */
+export function advanceShot(game: Game, stride = 2): boolean {
+  if (game.status !== 'playing' || (!game.shot && !game.impact)) return false;
+  game.impact = null;
+  const shot = game.shot;
+  if (!shot) return true;
+  const heading = headings[shot.direction];
+  for (let i = 0; i < stride; i++) {
+    const x = wrap(shot.at.x + heading.x);
+    const y = shot.at.y + heading.y;
+    if (shot.remaining === 0 || !withinWalls(y) || game.snake.some(p => at(p, x, y))) {
+      game.shot = null;
+      break;
+    }
     const index = game.blocks.findIndex(p => at(p, x, y));
     if (index >= 0) {
       game.blocks.splice(index, 1);
-      hit = true;
+      game.impact = { x, y };
+      game.shot = null;
       break;
     }
-    x += heading.x;
-    y += heading.y;
+    shot.at = { x, y };
+    shot.remaining--;
   }
-  game.shot = { from, to, hit };
-  game.cooldown = SHOT_COOLDOWN_TICKS;
+  return true;
 }
 
 function nextFood(game: Game, random: () => number): Point | null {
@@ -106,10 +124,10 @@ function nextFood(game: Game, random: () => number): Point | null {
     const x = cells[i] % WIDTH;
     const y = Math.floor(cells[i] / WIDTH);
     for (const heading of headings) {
-      const nx = x + heading.x;
+      const nx = wrap(x + heading.x);
       const ny = y + heading.y;
       const index = ny * WIDTH + nx;
-      if (inside(nx, ny) && !marks[index]) {
+      if (withinWalls(ny) && !marks[index]) {
         marks[index] = 2;
         cells.push(index);
       }
@@ -129,23 +147,24 @@ function nextFood(game: Game, random: () => number): Point | null {
 
 export function step(game: Game, random: () => number = Math.random): void {
   if (game.status !== 'playing') return;
-  game.shot = null;
   if (game.cooldown > 0) game.cooldown--;
   const pending = game.turns.shift();
   if (pending) game.direction = ((game.direction + pending + 4) % 4) as Direction;
 
   const head = game.snake[0];
   const heading = headings[game.direction];
-  const x = head.x + heading.x;
+  const x = wrap(head.x + heading.x);
   const y = head.y + heading.y;
   const growing = game.food !== null && at(game.food, x, y);
   // Moving into the current tail cell is legal if the tail vacates this tick.
   const occupied = growing ? game.snake.length : game.snake.length - 1;
-  if (!inside(x, y)) game.reason = 'wall';
+  if (!withinWalls(y)) game.reason = 'wall';
   else if (game.blocks.some(p => at(p, x, y))) game.reason = 'block';
   else if (game.snake.some((p, i) => i < occupied && at(p, x, y))) game.reason = 'self';
   if (game.reason) {
     game.status = 'over';
+    game.shot = null;
+    game.impact = null;
     return;
   }
 

@@ -35,8 +35,9 @@ const hash = data => createHash('sha256').update(data).digest('hex');
 let server;
 let since;
 
-async function request(path, method = 'GET') {
-  const response = await fetch(server.url + path, { method, signal: AbortSignal.timeout(5000) });
+async function request(path, method = 'GET', body) {
+  const response = await fetch(server.url + path, { method, signal: AbortSignal.timeout(5000),
+    ...(body === undefined ? {} : { body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } }) });
   if (!response.ok) throw Error(`${method} ${path} returned ${response.status}`);
   return response.text();
 }
@@ -67,11 +68,11 @@ function checked(name, value) {
 // and turns, even when the head/body use multiple shades on their 2x2 tiles.
 function cells(bytes, matches) {
   const found = [];
-  for (let y = 0; y < 8; y++) {
+  for (let y = 0; y < 7; y++) {
     for (let x = 0; x < 36; x++) {
       let active = false;
       for (const pixel of [0, 1, 72, 73]) {
-        const at = (y * 144 + x * 2 + pixel) * 3;
+        const at = (72 + y * 144 + x * 2 + pixel) * 3;
         if (matches(bytes[at + 2], bytes[at + 1], bytes[at])) active = true;
       }
       if (active) found.push({ x, y });
@@ -84,6 +85,11 @@ const green = (r, g, b) => g > 70 && g > r * 1.03 && g > b * 1.25;
 const coral = (r, g, b) => r > 72 && r > g * 1.65 && r > b * 1.5 && b > g * .70;
 const has = (points, x, y) => points.some(cell => cell.x === x && cell.y === y);
 const press = key => request(`/api/input?key=${key}`, 'POST');
+async function sounds() {
+  const logs = await barLog(server.port);
+  assert.ok(logs.lines, logs.failed || 'Missing native log');
+  return JSON.stringify(logs.lines).match(/Audio: [^"\\]*dev\.studio149\.biteback\/sounds\/[^"\\]*?\.snd/g) || [];
+}
 
 async function waitFront(name, predicate, timeout = 4000) {
   const end = Date.now() + timeout;
@@ -139,48 +145,72 @@ try {
   await verifyOutcome('Installed app launched without runtime errors', false);
   await delay(1050);
   const ready = await capture('ready');
+  checked('The title is silent before starting a round', (await sounds()).length === 0);
   await press('ok');
   const opening = await waitFront('OK starts a four-segment snake in front of the first block', raw =>
     cells(raw, green).length === 4 && has(cells(raw, coral), 15, 4));
   checked('Ready and game each draw a distinct front display', !ready.front.equals(opening));
+  const rgb = (raw, x, y) => [...raw.subarray((y * 72 + x) * 3, (y * 72 + x) * 3 + 3)].reverse().join(',');
+  checked('Top and bottom are single-pixel rails, not side walls',
+    [0, 15].every(y => Array.from({ length: 72 }, (_, x) => rgb(opening, x, y)).every(c => c === '39,83,75')) &&
+    [0, 71].every(x => rgb(opening, x, 7) === '0,0,0'));
   await waitFront('Eating the opening food grows four segments to five', raw => {
     const snake = cells(raw, green);
     return snake.length === 5 && has(snake, 9, 4);
   });
+  await delay(110); // Give the food cue time to begin before replacing it with the shot.
   await press('start');
-  const amber = (r, g, b) => r === 255 && g === 214 && b === 104;
-  const fired = await waitFront('Start fires a visible beam straight ahead while preserving the five segments', raw =>
-    cells(raw, amber).length >= 3 && cells(raw, green).length === 5);
-  await capture('shot', fired);
+  const amber = (r, g, b) => r === 255 && g === 242 && b === 136;
+  const bulletPixels = raw => {
+    const found = [];
+    for (let i = 0; i < raw.length; i += 3) {
+      if (amber(raw[i + 2], raw[i + 1], raw[i])) found.push(i / 3);
+    }
+    return found;
+  };
+  const fired = await waitFront('Start shows exactly two projectile pixels, no beam or lost segment', raw =>
+    bulletPixels(raw).length === 2 && cells(raw, green).length === 5 && has(cells(raw, coral), 15, 4));
+  const first = bulletPixels(fired)[0];
+  const traveled = await waitFront('A second frame shows the same two pixels farther ahead', raw =>
+    bulletPixels(raw).length === 2 && bulletPixels(raw)[0] > first);
+  await capture('shot', traveled);
   await waitFront('The target block disappears while both neighboring blocks remain', raw => {
     const blocks = cells(raw, coral);
     return !has(blocks, 15, 4) && has(blocks, 15, 3) && has(blocks, 15, 5);
   });
   await waitFront('Snake travels through the opening', raw => has(cells(raw, green), 16, 4), 5500);
+  await waitFront('Snake reaches the open right edge', raw => has(cells(raw, green), 35, 4), 11000);
+  await waitFront('Head wraps from right to left with the tail still on the right', raw =>
+    has(cells(raw, green), 0, 4) && has(cells(raw, green), 35, 4));
   await press('up');
   await waitFront('Clockwise detent turns a rightward snake down', raw =>
-    cells(raw, green).some(cell => cell.x >= 16 && cell.y > 4));
+    cells(raw, green).some(cell => cell.x < 5 && cell.y === 5));
   await press('down');
   const bent = await waitFront('Counterclockwise detent steers the snake back toward the right', raw => {
-    const lower = cells(raw, green).filter(cell => cell.y > 4);
-    return lower.some(a => lower.some(b => a.y === b.y && a.x + 1 === b.x));
+    const lower = cells(raw, green).filter(cell => cell.y === 5);
+    return lower.some(a => lower.some(b => a.x + 1 === b.x));
   });
   await capture('turn', bent);
   await press('ok');
   await delay(450);
   const paused = await capture('paused');
+  const pausedAudio = await sounds();
   await press('start');
   await press('up');
   await delay(850);
+  checked('No new sounds start during pause', (await sounds()).length === pausedAudio.length);
   checked('Wheel click freezes the board, including movement and firing', paused.front.equals(await frame('front')));
   await press('ok');
   await waitFront('Wheel click resumes movement', raw => !raw.equals(paused.front));
 
-  // With no more turns the snake must hit a wall. A stopped, distinct result frame
-  // and a reset to four segments demonstrate the end screen and retry behavior.
-  const crashed = await waitFront('A collision displays the red crash badge', raw => cells(raw, coral).length > 16, 12000);
+  // Turn south on the open left side. The rail itself remains a collision.
+  await press('up');
+  const crashed = await waitFront('A vertical wall collision displays the red crash badge',
+    raw => cells(raw, coral).length > 16, 5000);
   const result = await capture('result', crashed);
   await delay(650);
+  const cues = (await sounds()).map(path => path.split('/').at(-1));
+  checked('Gameplay plays the tune, shot, impact, food and crash assets', ['music-0.snd','music-1.snd','shoot.snd','hit.snd','food.snd','crash.snd'].every(cue => cues.includes(cue)));
   checked('Crash holds a separate end screen', result.front.equals(await frame('front')) && !result.back.equals(paused.back));
   await press('ok');
   await waitFront('Retry restores the starting length and the destroyed block', raw =>
@@ -191,6 +221,10 @@ try {
   const savePath = '/ext/apps_data/jsrunner/' + id + '.localstorage.json';
   const saved = JSON.parse(await request('/api/storage/read?path=' + encodeURIComponent(savePath)));
   checked('The native storage record retains the grown length', Number(saved.data?.['best-length-v1']) >= 5);
+  const settingsPath = '/api/apps/settings?app_id=' + encodeURIComponent(id);
+  const settings = JSON.parse(await request(settingsPath));
+  await request(settingsPath, 'PUT', { version: settings.version, values: { music: false, effects: false } });
+  const priorAudio = (await sounds()).length;
   since = Date.now();
   await nodeCommand(cli, 'app', 'run', '--addr', address);
   await waitFront('Relaunch returns to the title screen', raw => raw.equals(ready.front));
@@ -201,6 +235,11 @@ try {
     return !ready.back.subarray(row + 40, row + 73).equals(returned.subarray(row + 40, row + 73));
   }).some(Boolean);
   checked('Relaunch displays the saved best length', changedBest);
+  await press('ok');
+  await waitFront('A fresh round still starts with audio disabled', raw => cells(raw, green).length === 4 && has(cells(raw, coral), 15, 4));
+  await press('start');
+  await delay(1300);
+  checked('Native settings suppress both the tune and gameplay cues', (await sounds()).length === priorAudio);
   await press('back');
   await verifyOutcome('A second launch exits cleanly', true);
 

@@ -1,8 +1,8 @@
 # Biteback
 
-Biteback is a growing Snake survival game for the BUSY Bar. Eat a piece of food and the snake grows by one segment. When a block cuts across your path, steer around it or shoot an opening. Every segment you earn stays on the snake, even when you fire.
+Biteback is a growing Snake survival game for the BUSY Bar. Eat a piece of food and the snake grows by one segment. When a block cuts across your path, steer around it or shoot a small moving bullet to make an opening. Every segment you earn stays on the snake, even when you fire.
 
-![Native BUSY Bar front display. The five-segment snake fires into the first block.](docs/playtest-front.png)
+![Native BUSY Bar front display. The five-segment snake fires a two-pixel shot toward the first block.](docs/playtest-front.png)
 
 *First meal collected, first shot fired. Actual emulator capture enlarged 8×.*
 
@@ -11,11 +11,15 @@ Biteback is a growing Snake survival game for the BUSY Bar. Eat a piece of food 
 | Control | Action |
 | --- | --- |
 | Turn the wheel left or right | Make a quarter-turn relative to the direction the snake is moving. |
-| Tap Start/Pause | Fire straight ahead. The shot breaks the first block in its path and then needs a short cooldown. |
+| Tap Start/Pause | Fire straight ahead. A two-pixel bullet travels ahead and breaks the first block it reaches. Short cooldown. |
 | Press the wheel (OK) | Start a round, pause or resume play, or retry after a crash. |
 | Press Back | Exit the app. |
 
-The 72 × 16 front display is a 36 × 8 board. The snake advances on its own. Eat the first food straight ahead, then decide whether to turn or fire before you reach the first block. Hitting the edge, your body or an intact block ends the run. The rear display shows your current length and your personal best. The Bar remembers the best length across launches.
+The 72 × 16 front display has a 36 × 7 playfield between two one-pixel rails. The snake advances on its own. Eat the first food straight ahead, then decide whether to turn or fire before you reach the first block. The snake and bullets wrap left to right and right to left. Hitting a top or bottom rail, your body, or an intact block ends the run. The rear display shows your current length and personal best. The Bar remembers the best length across launches and upgrades.
+
+## Sound
+
+The four original game cues and the quiet chiptune are enabled by default. In the Bar’s app picker, open **Biteback → Setup** to turn **Sound effects** and **Music** on or off separately. The tune only plays during a round. A cue takes over the speaker briefly, then the tune continues with the next phrase. Neither setting changes the Bar’s volume.
 
 ## Try it on a BUSY Bar
 
@@ -42,4 +46,4 @@ Setup restores the lockfile and a pinned copy of the official BUSY Bar emulator.
 
 ## Project
 
-Studio 149 · `dev.studio149.biteback` · 0.1.0 playtest. The project builds TypeScript into the native JavaScript app using the official BUSY CLI. AI assisted with the design, implementation, artwork, tests and documentation under Studio 149’s direction. [MIT license](LICENSE) · [Bundled third-party notices](src/resources/THIRD-PARTY-NOTICES.txt)
+Studio 149 · `dev.studio149.biteback` · 0.2.0 playtest. The project builds TypeScript into the native JavaScript app using the official BUSY CLI. AI assisted with the design, implementation, artwork, tests and documentation under Studio 149’s direction. [MIT license](LICENSE) · [Bundled third-party notices](src/resources/THIRD-PARTY-NOTICES.txt)
