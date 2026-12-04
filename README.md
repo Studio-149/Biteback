@@ -50,6 +50,10 @@ npm run smoke
 
 Setup restores the lockfile and a pinned copy of the official BUSY Bar emulator. To reuse a matching installation, set `BITEBACK_EMULATOR_DIR` to its checkout. The smoke script exercises the packaged app on stock firmware and writes its recordings to `.busy-artifacts/`. See [validation and native captures](docs/VALIDATION.md). [GitHub Actions](https://github.com/Studio-149/Biteback/actions)
 
+## Catalog handoff
+
+See the [submission packet](docs/SUBMISSION.md) for the pinned manifest, checks and draft text. Biteback has not been submitted to the catalog.
+
 ## Project
 
 Studio 149 · `dev.studio149.biteback` · 0.4.3 playtest. The project builds TypeScript into the native JavaScript app using the official BUSY CLI. AI assisted with the design, implementation, artwork, tests and documentation under Studio 149’s direction. [MIT license](LICENSE) · [Bundled third-party notices](src/resources/THIRD-PARTY-NOTICES.txt)

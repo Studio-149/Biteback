@@ -1,0 +1,37 @@
+sourcecode:
+  type: git
+  location:
+    origin: https://github.com/Studio-149/Biteback.git
+    commit_sha: b4dd2070f2f02188eb21bf02882151a9ae6002bd
+
+category: games
+short_description: "A rotary Snake game: grow, shoot a gap, and wrap around the sides."
+description: |
+  Turn the BUSY Bar wheel to steer a growing snake. Pick up food to get longer,
+  shoot a gap through a block, or take the long way around. The open sides wrap;
+  the lit top and bottom rails are solid.
+
+  A bite earns points, and the first pass through a gap you opened earns a bonus.
+  A new obstacle appears at length eight and the pace quickens at twelve.
+  The rear display shows your score and length; after a run, the front tells you
+  whether you beat your best. Both records are saved on the Bar.
+
+  Biteback runs offline. Sound effects are optional in Setup.
+controls:
+  start: Tap to fire a two-pixel shot. The amber pixel on the snake shows when another shot is ready.
+  encoder: Turn a detent left or right to steer relative to the snake's direction.
+  ok: Press the wheel to start, pause or resume a run, or play again after a crash.
+  back: Exit Biteback.
+changelog: |
+  First catalog build. Includes side wraparound, traveling two-pixel shots,
+  two score milestones, local personal bests, optional sound effects, and
+  movement-priority rendering tested on a physical BUSY Bar.
+screenshots:
+  - screenshots/front-1.png
+  - screenshots/front-5.png
+  - screenshots/front-2.png
+  - screenshots/front-4.png
+  - screenshots/front-3.png
+back_screenshots:
+  - screenshots/back-1.png
+  - screenshots/back-2.png
