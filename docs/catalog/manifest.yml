@@ -17,6 +17,8 @@ description: |
   you did against your best score. Both records are saved on the Bar.
 
   Biteback runs offline. Sound effects are optional in Setup.
+
+  [Watch a short gameplay clip](https://github.com/Studio-149/Biteback#gameplay-preview)
 controls:
   start: Tap to fire a two-pixel shot. The amber pixel on the snake shows when another shot is ready.
   encoder: Turn a detent left or right to steer relative to the snake's direction.

@@ -2,9 +2,11 @@
 
 Biteback is a growing Snake survival game for the BUSY Bar. Eat a piece of food and the snake grows by one segment. When a block cuts across your path, steer around it or shoot a small moving bullet to make an opening. Every segment you earn stays on the snake, even when you fire.
 
-![Native BUSY Bar front display. The five-segment snake fires a two-pixel shot toward the first block.](docs/playtest-front.png)
+## Gameplay preview
 
-*First meal collected, first shot fired. Actual emulator capture enlarged 8×.*
+![The snake eats, grows, fires through a red block and steers through the gap to finish with 15 points.](docs/gameplay.gif)
+
+*One bite earns 10 points. Steering through the gap you shot earns 5 more. Captured from Biteback 1.0.0 in the official emulator at native speed, with each display pixel enlarged 10×.*
 
 ## Play
 
@@ -52,7 +54,7 @@ Setup restores the lockfile and a pinned copy of the official BUSY Bar emulator.
 
 ## Catalog handoff
 
-See the [submission packet](docs/SUBMISSION.md) for the pinned manifest, checks and draft text. Biteback has not been submitted to the catalog.
+Biteback 1.0.0 entered the BUSY JS Apps Contest in Games. [Catalog PR #333](https://github.com/busy-app/busy-apps-catalog/pull/333) tracks review and publication. See the [submission packet](docs/SUBMISSION.md) for the tested source, native screenshots and build checks.
 
 ## Project
 
