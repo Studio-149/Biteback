@@ -1,6 +1,6 @@
-# Biteback 0.3.0 playtest
+# Biteback 0.4.0 playtest
 
-On 4 December 2026 the game passed 22 tests and 36 checks on the official BUSY Bar emulator. The smoke check builds, installs and plays the package on stock firmware 1.5.1 with API 27.16.0. Controls are sent through the same input API exposed by the device. Assertions inspect the rendered displays, runtime log and saved record.
+On 4 December 2026 the game passed 24 tests and 42 checks on the official BUSY Bar emulator. The smoke check builds, installs and plays the package on stock firmware 1.5.1 with API 27.16.0. Controls are sent through the same input API exposed by the device. Assertions inspect the rendered displays, runtime log and saved record.
 
 | What was exercised | Observed result |
 | --- | --- |
@@ -11,6 +11,7 @@ On 4 December 2026 the game passed 22 tests and 36 checks on the official BUSY B
 | Pause | OK freezes the board. Turning and firing during pause leave it frozen. OK resumes movement. |
 | Crash and retry | A collision shows the result and best length. Retry restores the four-segment snake and the original obstacle. |
 | Points | Stock firmware verified 10 for the first bite, 5 for crossing the blasted cell, a front result score and separately saved records. Model tests verify no repeat award and 65/125 points at lengths 8/12 with one gap. |
+| Readability | The new jade title and warm wordmark render on the front. The shot-ready pixel disappears on firing and comes back after the cooldown. Result details show a new points PB or shortfall; a tied score is not a new PB. |
 | Audio | A quiet tune plays in-round. Fire, hit, food, and crash use separate cues; the title and pause are silent, and both settings can be disabled. |
 | Record and exit | Back exits cleanly. A second launch displays the saved best length and also exits cleanly. |
 
@@ -23,6 +24,7 @@ Model tests also cover cooldown, swept hits on the nearest block, bounded bullet
 | [Firing through the opening barrier](../screenshots/front-1.png) | [Title and controls](../screenshots/back-1.png) |
 | [Steering through the gap](../screenshots/front-2.png) | [Round result and best length](../screenshots/back-2.png) |
 | [Title](../screenshots/front-3.png) | |
+| [New points best](../screenshots/front-4.png) | |
 
 The README preview enlarges the first front capture with nearest-neighbor scaling. The native PNGs are unedited emulator captures. The emulator revision, SDK, compiler and Node versions are pinned in [versions.json](../scripts/versions.json) and the npm lockfile. Each CI run retains the installable package and its own smoke report. [CI runs](https://github.com/Studio-149/Biteback/actions)
 

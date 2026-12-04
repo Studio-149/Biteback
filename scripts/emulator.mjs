@@ -144,13 +144,21 @@ try {
   await nodeCommand(cli, 'app', 'run', '--addr', address);
   await verifyOutcome('Installed app launched without runtime errors', false);
   await delay(1050);
+  const rgb = (raw, x, y) => [...raw.subarray((y * 72 + x) * 3, (y * 72 + x) * 3 + 3)].reverse().join(',');
+  const countRGB = (raw, expected) => {
+    let count = 0;
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 72; x++) if (rgb(raw, x, y) === expected) count++;
+    return count;
+  };
+  const charged = raw => countRGB(raw, '201,154,86');
   const ready = await capture('ready');
+  checked('The title renders the jade mark and warm wordmark', countRGB(ready.front, '121,201,170') > 0 && countRGB(ready.front, '238,230,207') > 0);
   checked('The title is silent before starting a round', (await sounds()).length === 0);
   await press('ok');
   const opening = await waitFront('OK starts a four-segment snake in front of the first block', raw =>
     cells(raw, green).length === 4 && has(cells(raw, coral), 15, 4));
   checked('Ready and game each draw a distinct front display', !ready.front.equals(opening));
-  const rgb = (raw, x, y) => [...raw.subarray((y * 72 + x) * 3, (y * 72 + x) * 3 + 3)].reverse().join(',');
+  checked('The ready indicator is exactly one amber head pixel', charged(opening) === 1);
   checked('Top and bottom are single-pixel rails, not side walls',
     [0, 15].every(y => Array.from({ length: 72 }, (_, x) => rgb(opening, x, y)).every(c => c === '39,83,75')) &&
     [0, 71].every(x => rgb(opening, x, 7) === '0,0,0'));
@@ -172,7 +180,7 @@ try {
     return found;
   };
   const fired = await waitFront('Start shows exactly two projectile pixels, no beam or lost segment', raw =>
-    bulletPixels(raw).length === 2 && cells(raw, green).length === 5 && has(cells(raw, coral), 15, 4));
+    bulletPixels(raw).length === 2 && charged(raw) === 0 && cells(raw, green).length === 5 && has(cells(raw, coral), 15, 4));
   const first = bulletPixels(fired)[0];
   const traveled = await waitFront('A second frame shows the same two pixels farther ahead', raw =>
     bulletPixels(raw).length === 2 && bulletPixels(raw)[0] > first);
@@ -182,6 +190,7 @@ try {
     return !has(blocks, 15, 4) && has(blocks, 15, 3) && has(blocks, 15, 5);
   });
   await waitFront('Snake travels through the opening', raw => has(cells(raw, green), 16, 4), 5500);
+  checked('The amber pixel returns after cooldown', charged(await frame('front')) === 1);
   const breakthrough = Number((await record()).data?.['best-points-v1']);
   checked('Crossing the shot-opened cell awards five points', breakthrough >= 15 && breakthrough % 10 === 5);
   await waitFront('Snake reaches the open right edge', raw => has(cells(raw, green), 35, 4), 11000);
@@ -213,9 +222,8 @@ try {
   const crashed = await waitFront('A vertical wall collision displays the red crash badge',
     raw => cells(raw, coral).length > 16, 5000);
   const result = await capture('result', crashed);
-  checked('The front result includes readable score pixels below CRASH',
-    Array.from({ length: 5 }, (_, y) => y+9).some(y =>
-      Array.from({ length: 16 }, (_, x) => x+28).some(x => rgb(result.front, x, y) === '245,243,220')));
+  checked('The first run result has separate white score and gold PB pixels',
+    countRGB(result.front, '245,243,220') > 0 && countRGB(result.front, '223,186,120') > 0);
   await delay(650);
   const cues = (await sounds()).map(path => path.split('/').at(-1));
   checked('Gameplay plays the tune, shot, impact, food and crash assets', ['music-0.snd','music-1.snd','shoot.snd','hit.snd','food.snd','crash.snd'].every(cue => cues.includes(cue)));
@@ -245,8 +253,14 @@ try {
   checked('Relaunch displays the saved best length', changedBest);
   await press('ok');
   await waitFront('A fresh round still starts with audio disabled', raw => cells(raw, green).length === 4 && has(cells(raw, coral), 15, 4));
+  await press('down');
+  await waitFront('A shorter follow-up round turns toward the upper wall', raw => cells(raw, green).some(p => p.x <= 7 && p.y === 3));
   await press('start');
-  await delay(1300);
+  const short = await waitFront('A below-record run renders cream shortfall text instead of gold PB',
+    raw => cells(raw, coral).length > 12 && countRGB(raw, '238,230,207') > 0 && countRGB(raw, '223,186,120') === 0);
+  await capture('shortfall', short);
+  checked('The shorter run leaves the previous points and length records alone',
+    JSON.stringify((await record()).data) === JSON.stringify(saved.data));
   checked('Native settings suppress both the tune and gameplay cues', (await sounds()).length === priorAudio);
   await press('back');
   await verifyOutcome('A second launch exits cleanly', true);

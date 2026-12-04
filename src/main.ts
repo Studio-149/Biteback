@@ -48,6 +48,7 @@ function main(): void {
   const scoreRecord = record(SCORE_KEY, 9_999);
 
   let game = newGame();
+  let before = scoreRecord.value();
   let ready = true;
   let stopped = false;
   let drawing = false;
@@ -69,7 +70,7 @@ function main(): void {
     drawing = true;
     dirty = false;
     try {
-      await present(game, ready, lengthRecord.value(), scoreRecord.value());
+      await present(game, ready, lengthRecord.value(), scoreRecord.value(), before);
       errorReported = false;
     } catch {
       if (!stopped) {
@@ -136,6 +137,7 @@ function main(): void {
     if (event.key === "ok") {
       if (ready || game.status === "over" || game.status === "won") {
         game = newGame();
+        before = scoreRecord.value();
         elapsed = shotElapsed = 0;
         ready = false;
       } else {

@@ -11,11 +11,11 @@ Biteback is a growing Snake survival game for the BUSY Bar. Eat a piece of food 
 | Control | Action |
 | --- | --- |
 | Turn the wheel left or right | Make a quarter-turn relative to the direction the snake is moving. |
-| Tap Start/Pause | Fire straight ahead. A two-pixel bullet travels ahead and breaks the first block it reaches. Short cooldown. |
+| Tap Start/Pause | Fire straight ahead. A two-pixel bullet travels ahead and breaks the first block it reaches. The amber pixel on the head means it’s ready again. |
 | Press the wheel (OK) | Start a round, pause or resume play, or retry after a crash. |
 | Press Back | Exit the app. |
 
-The 72 × 16 front display has a 36 × 7 playfield between two one-pixel rails. The snake advances on its own. Eat the first food straight ahead, then decide whether to turn or fire before you reach the first block. The snake and bullets wrap left to right and right to left. Hitting a top or bottom rail, your body, or an intact block ends the run. The rear display shows points, length, and both personal bests. The front shows your final score after a crash. Your previous longest-snake record carries over.
+The 72 × 16 front display has a 36 × 7 playfield between two one-pixel rails. The snake advances on its own. Eat the first food straight ahead, then decide whether to turn or fire before you reach the first block. The snake and bullets wrap left to right and right to left. Hitting a top or bottom rail, your body, or an intact block ends the run. The rear display shows points, length, and both personal bests. The front shows your final score and NEW BEST, TIED BEST, or how far short you finished. Your previous longest-snake record carries over.
 
 ## Score and progression
 
@@ -52,4 +52,4 @@ Setup restores the lockfile and a pinned copy of the official BUSY Bar emulator.
 
 ## Project
 
-Studio 149 · `dev.studio149.biteback` · 0.3.0 playtest. The project builds TypeScript into the native JavaScript app using the official BUSY CLI. AI assisted with the design, implementation, artwork, tests and documentation under Studio 149’s direction. [MIT license](LICENSE) · [Bundled third-party notices](src/resources/THIRD-PARTY-NOTICES.txt)
+Studio 149 · `dev.studio149.biteback` · 0.4.0 playtest. The project builds TypeScript into the native JavaScript app using the official BUSY CLI. AI assisted with the design, implementation, artwork, tests and documentation under Studio 149’s direction. [MIT license](LICENSE) · [Bundled third-party notices](src/resources/THIRD-PARTY-NOTICES.txt)
