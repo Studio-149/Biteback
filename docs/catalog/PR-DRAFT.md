@@ -1,10 +1,10 @@
-# Add Biteback (dev.studio149.biteback) 0.4.3
+# Add Biteback (dev.studio149.biteback) 1.0.0
 
-Biteback is a rotary Snake game. The wheel steers; Start fires a moving shot that opens a gap. The sides wrap, food grows the snake, and points and longest length are saved separately. It runs offline and has optional sound effects.
+Biteback is a rotary Snake game. Turn the wheel to steer and tap Start to fire a moving shot that opens a gap. Firing preserves the snake’s length. The sides wrap, food grows the snake, and points and longest length are saved separately. It runs offline and has optional sound effects.
 
-[Exact source](https://github.com/Studio-149/Biteback/commit/b4dd2070f2f02188eb21bf02882151a9ae6002bd) · [Validation](https://github.com/Studio-149/Biteback/blob/b4dd2070f2f02188eb21bf02882151a9ae6002bd/docs/VALIDATION.md) · [Native screenshots](https://github.com/Studio-149/Biteback/tree/b4dd2070f2f02188eb21bf02882151a9ae6002bd/screenshots)
+[Exact source](https://github.com/Studio-149/Biteback/commit/58ebcf790f01cef5c19ce7da5974c4ba49b1fd54) · [Validation](https://github.com/Studio-149/Biteback/blob/58ebcf790f01cef5c19ce7da5974c4ba49b1fd54/docs/VALIDATION.md) · [Native screenshots](https://github.com/Studio-149/Biteback/tree/58ebcf790f01cef5c19ce7da5974c4ba49b1fd54/screenshots)
 
-The source repository belongs to Studio 149. The `btutal` account pushed the pinned source commit to its main branch; reviewers can use that commit as evidence of write access if requested.
+Studio 149 owns the source repository. For the write-access review, see [the commit recorded by `btutal` on the app repository’s main branch](https://github.com/Studio-149/Biteback/commit/b4dd2070f2f02188eb21bf02882151a9ae6002bd).
 
 ## Author checklist
 
