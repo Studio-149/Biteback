@@ -283,3 +283,33 @@ test('length 8 and 12 hit 65 and 125 with one gap, and the gate leaves a clear o
     assert.equal(g.score, 125);
   }
 });
+
+test('food candidate can cross the wrap seam without crossing a block', () => {
+  const g = make();
+  g.snake = [{ x: 35, y: 1 }, { x: 34, y: 1 }, { x: 33, y: 1 }, { x: 32, y: 1 }];
+  g.food = { x: 0, y: 1 };
+  g.blocks = Array.from({ length: HEIGHT }, (_, y) => [{ x: 2, y }, { x: 30, y }]).flat();
+  step(g, () => .99999);
+  assert.deepEqual(g.food, { x: 35, y: 6 });
+});
+
+test('if the drawn candidate is inaccessible, fall back to reachable cells', () => {
+  const g = make();
+  g.blocks = Array.from({ length: HEIGHT }, (_, y) => [{ x: 8, y }, { x: 0, y }]).flat();
+  g.food = { x: 6, y: 4 };
+  let draws = 0;
+  step(g, () => ++draws === 1 ? .9999 : .2);
+  assert.equal(draws, 2);
+  assert(g.food && g.food.x > 0 && g.food.x < 8);
+});
+
+test('a busy board can route around a corner when both simple paths are blocked', () => {
+  const g = make();
+  g.food = { x: 6, y: 4 };
+  g.blocks = [{ x: 8, y: 4 }, { x: 6, y: 5 }];
+  const target = 6 * WIDTH + 35;
+  let draws = 0;
+  step(g, () => { draws++; return .99999; });
+  assert.equal(draws, 1);
+  assert(g.food && g.food.y * WIDTH + g.food.x === target);
+});

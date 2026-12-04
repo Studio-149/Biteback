@@ -125,30 +125,65 @@ function nextFood(game: Game, random: () => number): Point | null {
   for (const p of game.blocks) marks[p.y * WIDTH + p.x] = 1;
   for (const p of game.snake) marks[p.y * WIDTH + p.x] = 1;
 
-  // Sample from cells currently reachable on foot, without routing through the snake.
   const head = game.snake[0];
-  const cells = [head.y * WIDTH + head.x];
-  for (let i = 0; i < cells.length; i++) {
-    const x = cells[i] % WIDTH;
-    const y = Math.floor(cells[i] / WIDTH);
-    for (const heading of headings) {
-      const nx = wrap(x + heading.x);
-      const ny = y + heading.y;
-      const index = ny * WIDTH + nx;
-      if (withinWalls(ny) && !marks[index]) {
-        marks[index] = 2;
-        cells.push(index);
-      }
+  const count = WIDTH * HEIGHT;
+  const start = head.y * WIDTH + head.x;
+  const free = count - game.snake.length - game.blocks.length;
+  if (free <= 0) return null;
+  let rank = Math.floor(random() * free);
+  let candidate = 0;
+  for (; candidate < count; candidate++) {
+    if (marks[candidate]) continue;
+    if (rank === 0) break;
+    rank--;
+  }
+  const tx = candidate % WIDTH;
+  const ty = Math.floor(candidate / WIDTH);
+  const target = { x: tx, y: ty };
+
+  // With the sparse opening board a straight or L-shaped route usually proves reachability.
+  // Choose the candidate uniformly first. If it is not reachable, the search below falls
+  // back to a fresh uniform choice within the actually reachable part of the board.
+  const rightward = wrap(tx - head.x);
+  const dx = rightward <= WIDTH / 2 ? 1 : -1;
+  function horizontal(y: number): boolean {
+    let x = head.x;
+    while (x !== tx) {
+      x += dx;
+      if (x === WIDTH) x = 0;
+      else if (x < 0) x = WIDTH - 1;
+      if (marks[y * WIDTH + x]) return false;
     }
+    return true;
+  }
+  function vertical(x: number): boolean {
+    let y = head.y;
+    const dy = ty > y ? 1 : -1;
+    while (y !== ty) {
+      y += dy;
+      if (marks[y * WIDTH + x]) return false;
+    }
+    return true;
+  }
+  if ((horizontal(head.y) && vertical(tx)) || (vertical(head.x) && horizontal(ty))) return target;
+
+  const cells = [start];
+  // Keep the search on flat indices. Avoid doing coordinate and bounds work four times per cell.
+  for (let i = 0; i < cells.length; i++) {
+    const cell = cells[i];
+    const x = cell % WIDTH;
+    const right = x === WIDTH - 1 ? cell - WIDTH + 1 : cell + 1;
+    const down = cell + WIDTH;
+    const left = x === 0 ? cell + WIDTH - 1 : cell - 1;
+    const up = cell - WIDTH;
+    if (!marks[right]) { if (right === candidate) return target; marks[right] = 2; cells.push(right); }
+    if (down < count && !marks[down]) { if (down === candidate) return target; marks[down] = 2; cells.push(down); }
+    if (!marks[left]) { if (left === candidate) return target; marks[left] = 2; cells.push(left); }
+    if (up >= 0 && !marks[up]) { if (up === candidate) return target; marks[up] = 2; cells.push(up); }
   }
   // If the only way out is via the moving tail, the empty cells can reopen.
   // A full board wins only when there is genuinely no free cell left.
-  if (cells.length === 1) {
-    for (let i = 0; i < marks.length; i++) {
-      if (!marks[i]) cells.push(i);
-    }
-  }
-  if (cells.length === 1) return null;
+  if (cells.length === 1) return target;
   const chosen = cells[1 + Math.floor(random() * (cells.length - 1))];
   return { x: chosen % WIDTH, y: Math.floor(chosen / WIDTH) };
 }

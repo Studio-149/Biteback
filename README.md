@@ -52,4 +52,4 @@ Setup restores the lockfile and a pinned copy of the official BUSY Bar emulator.
 
 ## Project
 
-Studio 149 · `dev.studio149.biteback` · 0.4.0 playtest. The project builds TypeScript into the native JavaScript app using the official BUSY CLI. AI assisted with the design, implementation, artwork, tests and documentation under Studio 149’s direction. [MIT license](LICENSE) · [Bundled third-party notices](src/resources/THIRD-PARTY-NOTICES.txt)
+Studio 149 · `dev.studio149.biteback` · 0.4.1 playtest. The project builds TypeScript into the native JavaScript app using the official BUSY CLI. AI assisted with the design, implementation, artwork, tests and documentation under Studio 149’s direction. [MIT license](LICENSE) · [Bundled third-party notices](src/resources/THIRD-PARTY-NOTICES.txt)

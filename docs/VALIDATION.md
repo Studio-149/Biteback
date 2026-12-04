@@ -1,6 +1,6 @@
-# Biteback 0.4.0 playtest
+# Biteback 0.4.1 playtest
 
-On 4 December 2026 the game passed 24 tests and 42 checks on the official BUSY Bar emulator. The smoke check builds, installs and plays the package on stock firmware 1.5.1 with API 27.16.0. Controls are sent through the same input API exposed by the device. Assertions inspect the rendered displays, runtime log and saved record.
+On 4 December 2026 the game passed 27 tests and 42 checks on the official BUSY Bar emulator. The smoke check builds, installs and plays the package on stock firmware 1.5.1 with API 27.16.0. Controls are sent through the same input API exposed by the device. Assertions inspect the rendered displays, runtime log and saved record.
 
 | What was exercised | Observed result |
 | --- | --- |
@@ -31,3 +31,9 @@ The README preview enlarges the first front capture with nearest-neighbor scalin
 ## Physical playtest
 
 Try two openings on a BUSY Bar. In the first, eat the food and shoot straight through the barrier. In the second, save the shot and turn around it. Check whether you can reach Start without losing your place on the wheel and whether one detent gives one predictable corner. Then stay on a clear row until you exit one side and reappear on the other. Snake movement is 300 ms per step initially and 250 ms from length 12, the bullet advances every 100 ms while visible, and firing recharges after three snake steps. Actual drawing throughput can stretch these intervals; physical feel for this build remains to be tested.
+
+## Pickup cadence (0.4.1)
+
+A local time-instrumented stock-emulator comparison of the first bite measured six runs per build, three with audio enabled and three muted. In 0.4.0 the growth step took 147–149 ms and the following movement interval was 477–493 ms, versus about 330 ms for ordinary intervals. The record-write call took 0–1 ms; muting did not remove the stall.
+
+0.4.1 chooses a random empty cell, tries a simple legal path, and uses a flat-queue reachability search only when needed. The optimized probe measured 6–33 ms for growth, with the following movement interval at about 350–367 ms. It never uses the shortcut to place food behind an impassable barrier. If the random cell is unreachable, the search draws from the reachable region; the moving-tail fallback and full-board win remain. The patch does not change the movement rate, audio, scoring, or either record. These timings are emulator measurements, not physical measurements.
