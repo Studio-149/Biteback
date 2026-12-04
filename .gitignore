@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.busy-artifacts/
+coverage/
+*.tsbuildinfo
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Local output from the official catalog preparation command.
+/submission/

@@ -1,0 +1,45 @@
+# Biteback
+
+Biteback is a growing Snake survival game for the BUSY Bar. Eat a piece of food and the snake grows by one segment. When a block cuts across your path, steer around it or shoot an opening. Every segment you earn stays on the snake, even when you fire.
+
+![Native BUSY Bar front display. The five-segment snake fires into the first block.](docs/playtest-front.png)
+
+*First meal collected, first shot fired. Actual emulator capture enlarged 8×.*
+
+## Play
+
+| Control | Action |
+| --- | --- |
+| Turn the wheel left or right | Make a quarter-turn relative to the direction the snake is moving. |
+| Tap Start/Pause | Fire straight ahead. The shot breaks the first block in its path and then needs a short cooldown. |
+| Press the wheel (OK) | Start a round, pause or resume play, or retry after a crash. |
+| Press Back | Exit the app. |
+
+The 72 × 16 front display is a 36 × 8 board. The snake advances on its own. Eat the first food straight ahead, then decide whether to turn or fire before you reach the first block. Hitting the edge, your body or an intact block ends the run. The rear display shows your current length and your personal best. The Bar remembers the best length across launches.
+
+## Try it on a BUSY Bar
+
+Use Node 24. From the app repository, build the package and install it over USB with the Bar connected in Apps mode.
+
+```sh
+npm ci
+npm run build
+npm run app:install
+npm run app:run
+```
+
+The installable file is `dist/dev.studio149.biteback.tgz`. The CI workflow also publishes the package as the **biteback-app** artifact. Device timing and the feel of turning and firing are the next physical playtest.
+
+## Run the emulator checks
+
+```sh
+npm run setup
+npm test
+npm run smoke
+```
+
+Setup restores the lockfile and a pinned copy of the official BUSY Bar emulator. To reuse a matching installation, set `BITEBACK_EMULATOR_DIR` to its checkout. The smoke script exercises the packaged app on stock firmware and writes its recordings to `.busy-artifacts/`. See [validation and native captures](docs/VALIDATION.md). [GitHub Actions](https://github.com/Studio-149/Biteback/actions)
+
+## Project
+
+Studio 149 · `dev.studio149.biteback` · 0.1.0 playtest. The project builds TypeScript into the native JavaScript app using the official BUSY CLI. AI assisted with the design, implementation, artwork, tests and documentation under Studio 149’s direction. [MIT license](LICENSE) · [Bundled third-party notices](src/resources/THIRD-PARTY-NOTICES.txt)

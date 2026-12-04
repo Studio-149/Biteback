@@ -1,0 +1,13 @@
+{
+  "nodeMajor": 24,
+  "emulatorRepository": "https://github.com/busy-app/busybar-emulator.git",
+  "emulatorRelease": "v0.1.0-beta.8",
+  "emulatorRevision": "dc97750700d5a8921d7b34a598b786bbd9381139",
+  "firmware": "1.5.1",
+  "apiVersion": "27.16.0",
+  "minimumAppApiVersion": "27.16.0",
+  "cli": "0.6.0",
+  "busyLib": "0.21.1",
+  "typescript": "6.0.3",
+  "vite": "8.1.6"
+}
