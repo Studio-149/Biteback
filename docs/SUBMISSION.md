@@ -2,6 +2,10 @@
 
 Version **1.0.0** was submitted to the BUSY JS Apps Contest for a first Games listing under `dev.studio149.biteback`. The catalog manifest pins [source commit `58ebcf7`](https://github.com/Studio-149/Biteback/commit/58ebcf790f01cef5c19ce7da5974c4ba49b1fd54). Follow the review in [catalog PR #333](https://github.com/busy-app/busy-apps-catalog/pull/333).
 
+## Review as of 5 December 2026
+
+[PR #333](https://github.com/busy-app/busy-apps-catalog/pull/333) is open. The [catalog bot](https://github.com/busy-app/busy-apps-catalog/pull/333#issuecomment-7426432941) reported 12 manifest, 22 build, 22 package and 6 catalog checks passing. Its warning asks a moderator to verify the entrant’s write access to Studio 149’s source repository. The PR already links [btutal’s commit on the app’s main branch](https://github.com/Studio-149/Biteback/commit/b4dd2070f2f02188eb21bf02882151a9ae6002bd) as evidence for that review.
+
 ## Submitted materials
 
 - [Current catalog manifest](https://github.com/Studio-149/Biteback/blob/main/docs/catalog/manifest.yml) with the public source commit, display captures and four physical controls. The catalog PR adds `applications/dev.studio149.biteback/manifest.yml`.
